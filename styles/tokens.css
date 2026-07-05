@@ -1,0 +1,118 @@
+/* =====================================================================
+   Veniaro Design Tokens — single source of truth.
+   "Aperture" — an original AI-first, editorial-technical dark system.
+   Consumed by app/globals.css via @theme inline, and directly as vars.
+   ===================================================================== */
+
+:root {
+  /* ---- Color: base surfaces (near-black, cool) ---- */
+  --vn-bg: #0b0b0f; /* page background */
+  --vn-surface-1: #131318; /* cards */
+  --vn-surface-2: #191920; /* raised / nested */
+  --vn-surface-3: #22222c; /* hover / inputs */
+
+  /* ---- Color: text ---- */
+  --vn-text: #ffffff; /* headings + high-emphasis */
+  --vn-text-soft: #c9c9d4; /* body copy */
+  --vn-muted: #9397a3; /* labels, meta */
+  --vn-faint: #626673; /* captions / disabled */
+
+  /* ---- Color: borders (all light-on-dark hairlines) ---- */
+  --vn-border: rgba(255, 255, 255, 0.07); /* default hairline */
+  --vn-border-strong: rgba(255, 255, 255, 0.13); /* emphasized */
+  --vn-border-faint: rgba(255, 255, 255, 0.035); /* whisper */
+
+  /* ---- Color: accents ---- */
+  --vn-violet: #8b5cf6; /* primary accent */
+  --vn-violet-bright: #a78bfa;
+  --vn-blue: #2563eb; /* secondary accent */
+  --vn-blue-bright: #3b82f6;
+  --vn-indigo: #6366f1; /* bridge hue */
+  --vn-cyan: #22d3ee; /* cool highlight */
+
+  --vn-accent: var(--vn-violet);
+
+  /* ---- Gradients (soft, brand) ---- */
+  --vn-grad-brand: linear-gradient(135deg, #8b5cf6 0%, #6366f1 48%, #2563eb 100%);
+  --vn-grad-brand-soft: linear-gradient(
+    135deg,
+    rgba(139, 92, 246, 0.95) 0%,
+    rgba(99, 102, 241, 0.9) 50%,
+    rgba(37, 99, 235, 0.9) 100%
+  );
+  --vn-grad-text: linear-gradient(
+    108deg,
+    #efeaff 0%,
+    #c3b1ff 26%,
+    #8b5cf6 58%,
+    #5b8dff 100%
+  );
+  /* Ambient mesh for section/hero backgrounds */
+  --vn-grad-mesh:
+    radial-gradient(40% 60% at 12% 0%, rgba(139, 92, 246, 0.14), transparent 60%),
+    radial-gradient(45% 55% at 100% 20%, rgba(37, 99, 235, 0.1), transparent 60%);
+  --vn-glass: rgba(255, 255, 255, 0.028);
+  --vn-glass-strong: rgba(255, 255, 255, 0.05);
+
+  /* ---- Semantic ---- */
+  --vn-heading: var(--vn-text);
+  --vn-underline: var(--vn-violet);
+  --vn-focus-ring: rgba(139, 92, 246, 0.7);
+  --vn-success: #34d399;
+  --vn-danger: #f87171;
+  --vn-warning: #fbbf24;
+
+  /* ---- Radii (generous, modern) ---- */
+  --vn-radius-sm: 10px;
+  --vn-radius-md: 16px;
+  --vn-radius-lg: 20px;
+  --vn-radius-xl: 28px;
+  --vn-radius-2xl: 36px;
+  --vn-radius-card: 24px;
+
+  /* ---- Elevation & premium shadows (layered) ---- */
+  --vn-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.45);
+  --vn-shadow-soft: 0 2px 8px -3px rgba(0, 0, 0, 0.5),
+    0 24px 60px -30px rgba(0, 0, 0, 0.8);
+  --vn-shadow-lift: 0 4px 14px -4px rgba(0, 0, 0, 0.55),
+    0 44px 100px -34px rgba(0, 0, 0, 0.9);
+  /* Card resting + hover — subtle top highlight for glass */
+  --vn-shadow-card: inset 0 1px 0 0 rgba(255, 255, 255, 0.04),
+    0 14px 34px -22px rgba(0, 0, 0, 0.7);
+  --vn-shadow-card-hover: inset 0 1px 0 0 rgba(255, 255, 255, 0.07),
+    0 30px 70px -30px rgba(0, 0, 0, 0.85);
+  --vn-shadow-glass: inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 2px 8px -3px rgba(0, 0, 0, 0.45), 0 34px 80px -34px rgba(0, 0, 0, 0.8);
+  /* Accent glow — set --vn-accent to recolor */
+  --vn-glow-violet: 0 0 0 1px rgba(139, 92, 246, 0.22),
+    0 30px 80px -30px rgba(139, 92, 246, 0.5);
+  --vn-glow-blue: 0 0 0 1px rgba(37, 99, 235, 0.22),
+    0 30px 80px -30px rgba(37, 99, 235, 0.5);
+
+  /* ---- Typography families ----
+     Display: General Sans (loaded via Fontshare in layout <head>)
+     Text/UI: Inter (next/font). Mono: Geist Mono for technical metadata. */
+  --vn-font-display: "General Sans", var(--font-inter), system-ui, sans-serif;
+  --vn-font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --vn-font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* ---- Fluid type scale (shared across sections) ---- */
+  --vn-fs-hero: clamp(2.9rem, 5.6vw, 5.25rem);
+  --vn-fs-h2: clamp(2rem, 3.4vw, 3.1rem);
+  --vn-fs-h3: clamp(1.15rem, 1.4vw, 1.35rem);
+  --vn-fs-lead: clamp(1.06rem, 1.25vw, 1.22rem);
+
+  /* ---- Motion ---- */
+  --vn-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --vn-ease-out: cubic-bezier(0.16, 1, 0.3, 1); /* luxurious settle */
+  --vn-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --vn-dur-micro: 200ms;
+  --vn-dur-std: 340ms;
+  --vn-dur-reveal: 720ms;
+
+  /* ---- Layout & rhythm (more air) ---- */
+  --vn-container: 1200px;
+  --vn-gutter: clamp(24px, 6vw, 80px);
+  --vn-section-y: clamp(88px, 12vw, 176px); /* between top-level sections */
+  --vn-block: clamp(44px, 5vw, 80px); /* eyebrow → content rhythm */
+}

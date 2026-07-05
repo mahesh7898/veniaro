@@ -1,0 +1,442 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* ---------------------------------------------------------------------
+   Tailwind v4 theme mapping — expose design tokens as utilities.
+   New names: bg-background, bg-surface, text-muted, font-display, etc.
+   Legacy names (ink-*, fog-*, paper, amber, sage, coral…) are remapped
+   onto the new palette so any un-migrated class keeps rendering on-brand.
+   --------------------------------------------------------------------- */
+@theme inline {
+  /* --- surfaces (new) --- */
+  --color-background: var(--vn-bg);
+  --color-surface: var(--vn-surface-1);
+  --color-surface-2: var(--vn-surface-2);
+  --color-surface-3: var(--vn-surface-3);
+
+  /* --- text (new) --- */
+  --color-foreground: var(--vn-text-soft);
+  --color-heading: var(--vn-heading);
+  --color-muted: var(--vn-muted);
+  --color-faint: var(--vn-faint);
+
+  /* --- accents (new) --- */
+  --color-violet: var(--vn-violet);
+  --color-violet-bright: var(--vn-violet-bright);
+  --color-blue: var(--vn-blue);
+  --color-blue-bright: var(--vn-blue-bright);
+  --color-indigo: var(--vn-indigo);
+  --color-cyan: var(--vn-cyan);
+  --color-success: var(--vn-success);
+  --color-danger: var(--vn-danger);
+
+  /* --- legacy aliases → remapped onto the new palette --- */
+  --color-ink-900: var(--vn-bg);
+  --color-ink-800: var(--vn-surface-2);
+  --color-ink-700: var(--vn-surface-1);
+  --color-ink-600: var(--vn-surface-3);
+  --color-fog-100: var(--vn-text-soft);
+  --color-fog-300: var(--vn-muted);
+  --color-paper: var(--vn-text);
+  --color-coral: var(--vn-violet);
+  --color-lilac: var(--vn-indigo);
+  --color-amber: var(--vn-violet);
+  --color-sage: var(--vn-success);
+  --color-sky: var(--vn-blue);
+
+  /* --- border color token --- */
+  --color-border: var(--vn-border);
+
+  /* --- fonts --- */
+  --font-display: var(--vn-font-display);
+  --font-sans: var(--vn-font-sans);
+  --font-mono: var(--vn-font-mono);
+  --font-serif: var(--vn-font-display); /* legacy alias → display */
+
+  /* --- radii --- */
+  --radius-sm: var(--vn-radius-sm);
+  --radius-md: var(--vn-radius-md);
+  --radius-lg: var(--vn-radius-lg);
+  --radius-xl: var(--vn-radius-xl);
+  --radius-2xl: var(--vn-radius-2xl);
+  --radius-card: var(--vn-radius-card);
+
+  --ease-vn: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-vn-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --container-site: var(--vn-container);
+
+  --animate-accordion-down: accordion-down var(--vn-dur-std) var(--vn-ease);
+  --animate-accordion-up: accordion-up var(--vn-dur-std) var(--vn-ease);
+}
+
+@keyframes accordion-down {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-accordion-content-height);
+  }
+}
+
+@keyframes accordion-up {
+  from {
+    height: var(--radix-accordion-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Base
+   --------------------------------------------------------------------- */
+@layer base {
+  * {
+    border-color: var(--vn-border);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--vn-bg);
+    color: var(--vn-text-soft);
+    font-family: var(--vn-font-sans);
+    font-size: 1rem;
+    line-height: 1.65;
+    letter-spacing: -0.006em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "ss01", "cv01", "cv11";
+    overflow-x: clip;
+  }
+
+  /* When Lenis controls scroll, disable native smooth scroll. */
+  html.lenis,
+  html.lenis body {
+    height: auto;
+  }
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  ::selection {
+    background: rgba(139, 92, 246, 0.3);
+    color: var(--vn-text);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--vn-focus-ring);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--vn-font-display);
+    color: var(--vn-heading);
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Editorial section-heading helpers — one consistent hierarchy.
+   --------------------------------------------------------------------- */
+@layer components {
+  .vn-h2 {
+    font-family: var(--vn-font-display);
+    font-size: var(--vn-fs-h2);
+    font-weight: 600;
+    line-height: 1.06;
+    letter-spacing: -0.03em;
+    color: var(--vn-heading);
+    text-wrap: balance;
+  }
+  .vn-lead {
+    font-size: var(--vn-fs-lead);
+    line-height: 1.55;
+    color: var(--vn-muted);
+    text-wrap: pretty;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Utilities & signatures
+   --------------------------------------------------------------------- */
+@layer utilities {
+  /* Technical eyebrow — mono, letterspaced */
+  .vn-eyebrow {
+    font-family: var(--vn-font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--vn-muted);
+  }
+  /* Eyebrow with a leading gradient tick — the editorial section marker */
+  .vn-eyebrow-tick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  .vn-eyebrow-tick::before {
+    content: "";
+    width: 1.6rem;
+    height: 1px;
+    background: var(--vn-grad-brand);
+    flex: none;
+  }
+
+  /* Premium interactive surface — lift + border brighten + layered shadow */
+  .vn-interactive {
+    transition:
+      transform var(--vn-dur-std) var(--vn-ease-out),
+      border-color var(--vn-dur-std) var(--vn-ease-out),
+      box-shadow var(--vn-dur-std) var(--vn-ease-out),
+      background-color var(--vn-dur-std) var(--vn-ease-out);
+    will-change: transform;
+  }
+  .vn-interactive:hover {
+    transform: translateY(-6px);
+    border-color: var(--vn-border-strong);
+    box-shadow: var(--vn-shadow-card-hover);
+  }
+
+  /* Hairline divider that fades from an accent tint to transparent */
+  .vn-rule {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      var(--vn-border-strong),
+      transparent 80%
+    );
+  }
+
+  .vn-hairline {
+    border: 1px solid var(--vn-border);
+  }
+
+  /* Hero keyword: brand gradient text (violet → blue). Used once per page. */
+  .vn-keyword {
+    background: var(--vn-grad-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    white-space: nowrap;
+  }
+
+  .vn-grad-text {
+    background: var(--vn-grad-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Animated gradient — slow shimmer via background-position (compositor-only). */
+  .vn-animate-gradient {
+    background-size: 220% 220%;
+    animation: vn-gradient-move 6s ease infinite;
+  }
+
+  /* Glass panel — translucent surface + hairline + top highlight. */
+  .vn-glass {
+    background: var(--vn-glass);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--vn-border);
+    box-shadow: var(--vn-shadow-glass);
+  }
+
+  /* Accent surface — dark panel carrying a tinted radial glow.
+     Set --vn-accent (violet | blue | indigo | cyan) on the element. */
+  .vn-accent-surface {
+    position: relative;
+    background:
+      radial-gradient(
+        120% 90% at 15% 0%,
+        color-mix(in srgb, var(--vn-accent, var(--vn-violet)) 22%, transparent),
+        transparent 60%
+      ),
+      var(--vn-surface-1);
+    border: 1px solid var(--vn-border);
+    overflow: hidden;
+  }
+
+  /* Gradient hairline ring (mask trick) — premium accent outline. */
+  .vn-gradient-ring {
+    position: relative;
+  }
+  .vn-gradient-ring::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: var(--vn-grad-brand-soft);
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0.6;
+  }
+
+  /* Soft radial brand glow, absolutely positioned decoration. */
+  .vn-glow {
+    background: radial-gradient(
+      50% 50% at 50% 50%,
+      color-mix(in srgb, var(--vn-accent, var(--vn-violet)) 40%, transparent),
+      transparent 70%
+    );
+    filter: blur(40px);
+    pointer-events: none;
+  }
+
+  /* -------------------------------------------------------------------
+     Premium animated borders. Kept subtle: they add motion to a hairline,
+     never a flashy outline. All collapse to static under reduced motion
+     (handled by the global reduced-motion rule below).
+     ------------------------------------------------------------------- */
+
+  /* Hover glow border — the hairline brightens to brand + a soft ring blooms.
+     Compositor-only (box-shadow + border-color). */
+  .vn-border-glow {
+    transition:
+      border-color var(--vn-dur-std) var(--vn-ease-out),
+      box-shadow var(--vn-dur-std) var(--vn-ease-out);
+  }
+  .vn-border-glow:hover {
+    border-color: color-mix(in srgb, var(--vn-violet) 45%, var(--vn-border-strong));
+    box-shadow:
+      0 0 0 1px rgba(139, 92, 246, 0.22),
+      0 18px 50px -26px rgba(139, 92, 246, 0.55);
+  }
+
+  /* Border beam — a light travels around the border. A masked conic gradient
+     rides a rotating angle so only a short arc is ever visible. Idle at low
+     opacity; blooms on hover. Requires @property (registered below). */
+  .vn-border-beam {
+    position: relative;
+    isolation: isolate;
+  }
+  .vn-border-beam::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: conic-gradient(
+      from var(--vn-beam-angle, 0deg),
+      transparent 0deg,
+      transparent 285deg,
+      color-mix(in srgb, var(--vn-violet-bright) 90%, transparent) 330deg,
+      color-mix(in srgb, var(--vn-blue-bright) 90%, transparent) 360deg
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--vn-dur-std) var(--vn-ease-out);
+    animation: vn-beam-spin 5s linear infinite;
+    /* Idle: invisible + paused so only a hovered element ever animates. */
+    animation-play-state: paused;
+  }
+  .vn-border-beam:hover::after {
+    opacity: 1;
+    animation-play-state: running;
+  }
+}
+
+/* Animatable angle for the border beam (falls back to a static arc where
+   @property is unsupported). */
+@property --vn-beam-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes vn-beam-spin {
+  to {
+    --vn-beam-angle: 360deg;
+  }
+}
+
+@keyframes vn-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+
+@keyframes vn-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.vn-marquee {
+  overflow: hidden;
+  user-select: none;
+  display: flex;
+  width: 100%;
+}
+
+.vn-marquee-track {
+  display: flex;
+  white-space: nowrap;
+  animation: vn-marquee 25s linear infinite;
+  width: max-content;
+  gap: clamp(1rem, 4vw, 2rem);
+}
+
+.vn-marquee-content {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: flex-start;
+  align-items: center;
+  gap: clamp(1rem, 4vw, 2rem);
+}
+
+@keyframes vn-gradient-move {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Reduced motion — collapse all transforms/animations to opacity.
+   --------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
