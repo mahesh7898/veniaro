@@ -11,12 +11,13 @@ import { ConsultationCta } from "@/components/sections/consultation-cta";
 import { Faq } from "@/components/sections/faq";
 import { Contact } from "@/components/sections/contact";
 import { faqJsonLd } from "@/lib/faq-jsonld";
+import { breadcrumbJsonLd, webpageJsonLd } from "@/lib/seo";
 
 /**
  * Home page. A Server Component composing Veniaro's AI-automation product
  * rhythm in order:
  * Hero → Product index → Website Development → AI WhatsApp → AI Voice →
- * AI Business Automation → AI Lead Generation → AI Image Generation → Why Veniaro →
+ * AI Business Automation → AI Marketing → AI Image Generation → Why Veniaro →
  * Consultation CTA → FAQ → Contact. (Footer lives in the layout.)
  */
 export default function HomePage() {
@@ -25,6 +26,14 @@ export default function HomePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd()) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(webpageJsonLd()) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd()) }}
       />
       <Hero />
       <ProductNav />

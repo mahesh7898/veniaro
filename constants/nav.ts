@@ -8,7 +8,7 @@ export const PRIMARY_NAV: NavItem[] = [
   { label: "WhatsApp AI", href: "#whatsapp" },
   { label: "Voice AI", href: "#voice" },
   { label: "Automation", href: "#automation" },
-  { label: "Lead Gen", href: "#leads" },
+  { label: "AI Marketing", href: "#marketing" },
   { label: "Contact", href: "#contact" },
 ];
 
@@ -25,7 +25,7 @@ export const FOOTER_NAV: { title: string; items: NavItem[] }[] = [
   {
     title: "More products",
     items: [
-      { label: "AI Lead Generation", href: "#leads" },
+      { label: "AI Marketing", href: "#marketing" },
       { label: "AI Image Generation", href: "#images" },
       { label: "All products", href: "#products" },
     ],
@@ -42,7 +42,7 @@ export const FOOTER_NAV: { title: string; items: NavItem[] }[] = [
     title: "Get started",
     items: [
       { label: "Book a consultation", href: "#contact" },
-      { label: "Watch a demo", href: "#contact" },
+      { label: "Explore solutions", href: "#products" },
     ],
   },
 ];

@@ -27,7 +27,7 @@ export function MobileNav() {
       <AnimatePresence>
         {open && (
           <Dialog.Portal forceMount>
-            <Dialog.Overlay asChild>
+            <Dialog.Overlay asChild forceMount>
               <m.div
                 className="fixed inset-0 z-50 bg-ink-900/80 backdrop-blur-sm"
                 initial={{ opacity: 0 }}
@@ -35,7 +35,7 @@ export function MobileNav() {
                 exit={{ opacity: 0 }}
               />
             </Dialog.Overlay>
-            <Dialog.Content asChild>
+            <Dialog.Content asChild forceMount>
               <m.div
                 className="fixed inset-x-0 top-0 z-50 flex min-h-[80vh] flex-col bg-ink-800 p-6 md:hidden"
                 initial={{ y: "-100%" }}

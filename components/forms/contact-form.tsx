@@ -108,7 +108,7 @@ export function ContactForm() {
       <p aria-live="polite" className="min-h-5 text-center text-sm">
         {status === "error" && (
           <span className="text-[var(--vn-danger)]">
-            Something went wrong. Email us at hello@veniaro.in.
+            Something went wrong. Email us at hello@veniaro.com.
           </span>
         )}
       </p>

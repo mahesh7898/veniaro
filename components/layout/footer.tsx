@@ -1,14 +1,31 @@
 import Link from "next/link";
-import { Instagram, Linkedin, Youtube } from "lucide-react";
+import { Instagram, Linkedin } from "lucide-react";
 import { Container } from "@/components/primitives/container";
 import { FooterWordmark } from "@/components/layout/footer-wordmark";
 import { FOOTER_NAV } from "@/constants/nav";
 import { SITE } from "@/constants/site";
 
-const SOCIALS = [
-  { icon: Linkedin, href: SITE.social.linkedin, label: "LinkedIn" },
-  { icon: Instagram, href: SITE.social.instagram, label: "Instagram" },
-  { icon: Youtube, href: SITE.social.youtube, label: "YouTube" },
+type SocialIconName = "linkedin" | "instagram" | "x";
+
+/* Inline X (Twitter) glyph — keeps the icon set in one file without
+   pulling in a second icon library. Matches the brand silhouette. */
+function XIcon({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden
+      className={className}
+      fill="currentColor"
+    >
+      <path d="M18.244 2H21l-6.52 7.452L22 22h-6.81l-4.74-6.21L4.97 22H2.214l6.97-7.965L2 2h6.95l4.286 5.677L18.244 2Zm-1.193 18.155h1.882L7.04 3.737H5.025l11.026 16.418Z" />
+    </svg>
+  );
+}
+
+const SOCIALS: { icon: React.ComponentType<{ className?: string }>; href: string; label: string; key: SocialIconName }[] = [
+  { key: "linkedin", icon: Linkedin, href: SITE.social.linkedin, label: "LinkedIn" },
+  { key: "instagram", icon: Instagram, href: SITE.social.instagram, label: "Instagram" },
+  { key: "x", icon: XIcon, href: SITE.social.x, label: "X (Twitter)" },
 ];
 
 export function Footer() {
@@ -37,7 +54,7 @@ export function Footer() {
                 className="grid size-10 place-items-center rounded-md border border-border text-fog-100 transition-colors hover:text-paper"
                 data-cursor="hover"
               >
-                <Icon className="size-4" aria-hidden />
+                <Icon className="size-4" />
               </a>
             ))}
           </div>
@@ -67,7 +84,14 @@ export function Footer() {
 
         <div className="mt-16 flex flex-col-reverse gap-2 border-t border-border pt-6 text-[0.8rem] text-muted md:flex-row md:justify-between">
           <p>© {new Date().getFullYear()} {SITE.name}. All rights reserved.</p>
-          <p>{SITE.address.full}</p>
+          <p>
+            <a
+              href={`mailto:${SITE.email}`}
+              className="transition-colors hover:text-fog-100"
+            >
+              {SITE.email}
+            </a>
+          </p>
         </div>
       </Container>
 

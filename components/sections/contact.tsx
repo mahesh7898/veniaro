@@ -1,4 +1,4 @@
-import { Mail, MapPin, MessageCircle } from "lucide-react";
+import { Mail, MessageCircle } from "lucide-react";
 import { Section } from "@/components/primitives/section";
 import { Reveal } from "@/components/motion/reveal";
 import { ContactForm } from "@/components/forms/contact-form";
@@ -14,7 +14,6 @@ type Detail = {
 };
 
 const DETAILS: Detail[] = [
-  { icon: MapPin, label: "Studio", value: SITE.address.full },
   {
     icon: MessageCircle,
     label: "WhatsApp",

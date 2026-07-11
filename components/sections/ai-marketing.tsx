@@ -4,32 +4,40 @@ import { CheckList } from "@/components/primitives/check-list";
 import { Button } from "@/components/ui/button";
 import { Magnetic } from "@/components/motion/magnetic";
 import { MarketingShowcase } from "@/components/sections/marketing-showcase";
-import { MARKETING_OFFERINGS, MARKETING_SECTION } from "@/constants/content";
+import { MARKETING_SECTION, MARKETING_SERVICES } from "@/constants/content";
 
-/** 5 — AI Lead Generation. Preview bento beside the full offering set. */
+/**
+ * 5 — AI Marketing. Two-column layout. Left = the vertical
+ * "AI Marketing Platform" hierarchy (featured UGC → 2 supporting
+ * videos → performance dashboard). Right = editorial copy, capability
+ * list, CTA. No duplicate metrics; the dashboard already carries the
+ * numbers.
+ */
 export function AiMarketing() {
-  const half = Math.ceil(MARKETING_OFFERINGS.length / 2);
+  const half = Math.ceil(MARKETING_SERVICES.length / 2);
 
   return (
     <Section
-      id="leads"
+      id="marketing"
       eyebrow={MARKETING_SECTION.eyebrow}
       title={MARKETING_SECTION.title}
       lead={MARKETING_SECTION.body}
     >
-      <div className="grid items-center gap-12 lg:grid-cols-[1.1fr_0.9fr] lg:gap-16">
+      <div className="grid items-start gap-10 lg:grid-cols-[1.2fr_1fr] lg:gap-12">
         <Reveal variant="slide-right">
           <MarketingShowcase />
         </Reveal>
 
-        <div>
-          <p className="vn-eyebrow mb-6">What Veniaro collects for you</p>
-          <div className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
-            <CheckList items={MARKETING_OFFERINGS.slice(0, half)} />
-            <CheckList items={MARKETING_OFFERINGS.slice(half)} />
+        <div className="flex flex-col gap-7">
+          <div>
+            <p className="vn-eyebrow mb-5">What Veniaro runs for you</p>
+            <div className="grid gap-x-6 gap-y-2.5 sm:grid-cols-2">
+              <CheckList items={MARKETING_SERVICES.slice(0, half)} />
+              <CheckList items={MARKETING_SERVICES.slice(half)} />
+            </div>
           </div>
 
-          <div className="mt-9">
+          <div>
             <Magnetic>
               <Button asChild variant="primary" arrow size="lg">
                 <a href={MARKETING_SECTION.cta.href}>

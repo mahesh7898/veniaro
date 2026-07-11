@@ -113,6 +113,16 @@ export function HeroDashboard() {
             : undefined
         }
         className="relative"
+        animate={
+          reduce
+            ? undefined
+            : { y: [0, -6, 0] }
+        }
+        transition={
+          reduce
+            ? undefined
+            : { duration: 7, ease: "easeInOut", repeat: Infinity }
+        }
       >
         {/* ---- Main dashboard panel ---- */}
         <div

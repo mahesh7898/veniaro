@@ -1,0 +1,19 @@
+{
+  "name": "Veniaro",
+  "short_name": "Veniaro",
+  "description": "AI systems that automate your business operations. AI websites, WhatsApp agents, voice calling, workflow automation, AI marketing, and image generation.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0b0f",
+  "theme_color": "#0b0b0f",
+  "lang": "en-IN",
+  "categories": ["business", "productivity", "technology"],
+  "icons": [
+    { "src": "/icon", "sizes": "32x32", "type": "image/png", "purpose": "any" },
+    { "src": "/apple-icon", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "/logo/veniaro-logo.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/logo/veniaro-logo.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}

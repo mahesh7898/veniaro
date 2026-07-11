@@ -1,8 +1,9 @@
+import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/primitives/container";
 import { Eyebrow } from "@/components/primitives/eyebrow";
 import { Reveal } from "@/components/motion/reveal";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
-import { Button } from "@/components/ui/button";
+import { Magnetic } from "@/components/motion/magnetic";
 import { WHY_POINTS, WHY_SECTION } from "@/constants/content";
 import { resolveIcon } from "@/lib/icons";
 
@@ -17,9 +18,23 @@ export function WhyVeniaro() {
             <Eyebrow className="mb-5">{WHY_SECTION.eyebrow}</Eyebrow>
             <h2 className="vn-h2">{WHY_SECTION.title}</h2>
             <p className="vn-lead mt-6 max-w-md">{WHY_SECTION.body}</p>
-            <Button asChild variant="primary" arrow size="lg" className="mt-9">
-              <a href={WHY_SECTION.cta.href}>{WHY_SECTION.cta.label}</a>
-            </Button>
+            <Magnetic>
+              <a
+                href={WHY_SECTION.cta.href}
+                data-cursor="hover"
+                className="relative vn-border-beam group mt-9 inline-flex items-center gap-2 overflow-hidden rounded-full bg-[image:var(--vn-grad-brand)] px-7 py-4 text-[0.98rem] font-medium text-white shadow-[0_10px_30px_-12px_rgba(139,92,246,0.6)] transition-[box-shadow,transform,filter] duration-[var(--vn-dur-std)] ease-vn hover:-translate-y-0.5 hover:shadow-[0_20px_44px_-14px_rgba(139,92,246,0.85)] hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-bright/70"
+              >
+                <span
+                  aria-hidden
+                  className="pointer-events-none absolute inset-0 -translate-x-full bg-[linear-gradient(110deg,transparent_25%,rgba(255,255,255,0.35)_50%,transparent_75%)] transition-transform duration-700 ease-vn group-hover:translate-x-full"
+                />
+                <span className="relative">{WHY_SECTION.cta.label}</span>
+                <ArrowUpRight
+                  aria-hidden
+                  className="relative size-4 transition-transform duration-[var(--vn-dur-micro)] ease-vn group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                />
+              </a>
+            </Magnetic>
           </Reveal>
 
           {/* Right: reasons grid */}

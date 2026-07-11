@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     // --- Delivery (example: Resend) -------------------------------------
     // const resend = new Resend(process.env.RESEND_API_KEY);
     // await resend.emails.send({
-    //   from: "Veniaro <hello@veniaro.in>",
+    //   from: "Veniaro <hello@veniaro.com>",
     //   to: process.env.CONTACT_TO_EMAIL!,
     //   replyTo: email,
     //   subject: `New enquiry from ${name}`,

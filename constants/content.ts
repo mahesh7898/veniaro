@@ -12,7 +12,7 @@ export const HERO = {
   keyword: "operations",
   titleTail: "",
   body:
-    "Veniaro builds AI products for websites, WhatsApp, voice calling, workflow automation, lead generation, and image generation. They save time, grow revenue, and cut manual work.",
+    "Veniaro builds AI products for websites, WhatsApp, voice calling, workflow automation, AI marketing, and image generation. They save time, grow revenue, and cut manual work.",
   primaryCta: { label: "Book a consultation", href: "#contact" },
   secondaryCta: { label: "See our products", href: "#products" },
 } as const;
@@ -318,7 +318,7 @@ export const FAQS: Faq[] = [
   {
     question: "What does Veniaro actually do?",
     answer:
-      "We're an AI automation company. We build and run AI products for your business, including websites, WhatsApp agents, voice callers, workflow automation, lead generation, and product image generation, so repetitive work runs itself.",
+      "We're an AI automation company. We build and run AI products for your business, including websites, WhatsApp agents, voice callers, workflow automation, AI marketing, and product image generation, so repetitive work runs itself.",
   },
   {
     question: "How fast can we go live?",
@@ -338,7 +338,7 @@ export const FAQS: Faq[] = [
   {
     question: "Can it handle more than one language?",
     answer:
-      "Yes. Every product across chat, voice, and lead generation can operate multilingually so you can serve customers in the language they prefer.",
+      "Yes. Every product across chat, voice, and marketing can operate multilingually so you can serve customers in the language they prefer.",
   },
   {
     question: "Do you support everything after launch?",
@@ -643,7 +643,7 @@ export const PRODUCT_NAV: ProductNavItem[] = [
   { name: "AI WhatsApp Automation", tag: "Chat", icon: "message", href: "#whatsapp", accent: "indigo" },
   { name: "AI Voice Calling", tag: "Calls", icon: "phone", href: "#voice", accent: "blue" },
   { name: "AI Business Automation", tag: "Workflows", icon: "workflow", href: "#automation", accent: "cyan" },
-  { name: "AI Lead Generation", tag: "Leads", icon: "userCheck", href: "#leads", accent: "violet" },
+  { name: "AI Marketing", tag: "Growth", icon: "megaphone", href: "#marketing", accent: "violet" },
   { name: "AI Image Generation", tag: "Visuals", icon: "image", href: "#images", accent: "indigo" },
 ];
 
@@ -674,6 +674,71 @@ export const WEBSITE_TYPES: string[] = [
 ];
 
 /* ---------------------------------------------------------------------
+   Website Growth & Visibility — SEO / AEO / GEO
+   Phase 6 addition. Premium service cards + 12 growth services grid.
+   --------------------------------------------------------------------- */
+export const WEBSITE_GROWTH_SECTION = {
+  eyebrow: "Growth & Visibility",
+  title: "Built to rank in search, answers, and generative engines.",
+  body: "Modern visibility isn't a single channel. We pair classic SEO with Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO) so your website wins on Google, surfaces in AI answers, and earns citations from generative search.",
+} as const;
+
+export interface GrowthPillar {
+  title: string;
+  body: string;
+  points: string[];
+  icon: string;
+}
+
+export const WEBSITE_GROWTH_PILLARS: GrowthPillar[] = [
+  {
+    title: "SEO",
+    icon: "search",
+    body: "Search Engine Optimization that compounds, technical foundations, content depth, and authority that ranks and stays ranked.",
+    points: [
+      "Technical, on-page, and off-page SEO",
+      "Local, ecommerce, and schema-led markup",
+      "Authority building that earns links",
+    ],
+  },
+  {
+    title: "AEO",
+    icon: "bot",
+    body: "Answer Engine Optimization. We structure your site so AI assistants, voice search, and featured snippets answer with your brand, not your competitors.",
+    points: [
+      "Question-shaped content that assistants quote",
+      "FAQ, HowTo, and Speakable schema",
+      "Optimized for ChatGPT, Perplexity, and Gemini",
+    ],
+  },
+  {
+    title: "GEO",
+    icon: "sparkles",
+    body: "Generative Engine Optimization for the new search. We make your brand the source generative engines cite when they compose answers.",
+    points: [
+      "Authoritative, citation-ready content",
+      "Entity and knowledge-graph alignment",
+      "Mentions across trusted sources AI reads",
+    ],
+  },
+];
+
+export const WEBSITE_GROWTH_SERVICES: string[] = [
+  "Technical SEO",
+  "On-Page SEO",
+  "Off-Page SEO",
+  "Local SEO",
+  "Ecommerce SEO",
+  "AEO Optimization",
+  "GEO Optimization",
+  "Core Web Vitals Optimization",
+  "Performance Optimization",
+  "Schema Markup",
+  "Google Search Console Setup",
+  "Google Analytics Integration",
+];
+
+/* ---------------------------------------------------------------------
    2 — AI WhatsApp Automation
    --------------------------------------------------------------------- */
 export interface ChatMessage {
@@ -686,7 +751,7 @@ export const WHATSAPP_SECTION = {
   title: "Turn WhatsApp into your smartest employee.",
   body: "An AI agent that replies in seconds, qualifies leads, books appointments, and hands off to your team, right inside the app your customers already use.",
   primaryCta: { label: "Book Consultation", href: "#contact" },
-  secondaryCta: { label: "Watch Demo", href: "#contact" },
+  secondaryCta: { label: "Explore Solution", href: "#products" },
 } as const;
 
 export const WHATSAPP_CHAT: ChatMessage[] = [
@@ -737,7 +802,7 @@ export interface TranscriptLine {
 
 export const VOICE_SECTION = {
   eyebrow: "AI Voice Calling",
-  title: "Human-like AI agents that answer every call.",
+  title: "Human-like AI agents powered by AI Receptionist Voice.",
   body: "Natural-sounding voice agents that handle inbound and outbound calls, answering, booking, qualifying, and following up, 24/7.",
   cta: { label: "Book Consultation", href: "#contact" },
 } as const;
@@ -766,13 +831,19 @@ export const VOICE_TRANSCRIPT: TranscriptLine[] = [
 ];
 
 export const VOICE_FEATURES: string[] = [
-  "Human-like voice",
-  "24/7 availability",
-  "Multiple languages",
-  "CRM integration",
-  "Call recording",
-  "Human transfer",
-  "Analytics",
+  "AI Receptionist Voice",
+  "200+ Premium AI Voices",
+  "Custom Voice Cloning",
+  "Supports All Languages",
+  "Natural Human Conversations",
+  "Low Latency",
+  "Real-Time Voice Generation",
+  "Interrupt Handling",
+  "Multi-language Switching",
+  "Emotion & Tone Control",
+  "CRM Integration",
+  "Call Analytics",
+  "24/7 Availability",
 ];
 
 /* ---------------------------------------------------------------------
@@ -820,28 +891,29 @@ export const BIZ_SOLUTIONS: AutomationSolution[] = [
 ];
 
 /* ---------------------------------------------------------------------
-   5 — AI Lead Generation
+   5 — AI Marketing
    --------------------------------------------------------------------- */
 export const MARKETING_SECTION = {
-  eyebrow: "AI Lead Generation",
-  title: "Fill your pipeline with qualified leads automatically.",
-  body: "Automatically collect qualified business leads from websites, Google Maps, directories, and social platforms. Export directly to your CRM or spreadsheets.",
+  eyebrow: "AI Marketing",
+  title: "AI-powered content and ads that grow your business.",
+  body: "AI Influencers, UGC ads, video, social content, and paid campaigns produced, scheduled, and optimised end to end, so you grow faster with a smaller team.",
   cta: { label: "Book Consultation", href: "#contact" },
 } as const;
 
-export const MARKETING_OFFERINGS: string[] = [
-  "Website Lead Capture",
-  "Google Maps Scraping",
-  "Business Directory Mining",
-  "Social Platform Leads",
-  "Email & Phone Enrichment",
-  "Lead Qualification",
-  "Duplicate Removal",
-  "CRM Export",
-  "Google Sheets Export",
-  "Verified Contacts",
-  "Industry Targeting",
-  "Daily Lead Delivery",
+export const MARKETING_SERVICES: string[] = [
+  "AI Influencers",
+  "AI UGC Ads",
+  "AI Product Reels",
+  "AI Video Ads",
+  "AI Social Media Management",
+  "Meta Ads",
+  "Google Ads",
+  "AI Ad Creatives",
+  "AI Copywriting",
+  "AI Product Photography",
+  "Campaign Optimization",
+  "Landing Page Optimization",
+  "Performance Analytics",
 ];
 
 /* ---------------------------------------------------------------------

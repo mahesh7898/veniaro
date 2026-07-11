@@ -1,148 +1,235 @@
 "use client";
 
 import { m } from "framer-motion";
-import {
-  BadgeCheck,
-  Building2,
-  FileSpreadsheet,
-  Globe,
-  Instagram,
-  MapPin,
-  Users,
-} from "lucide-react";
+import { BarChart3, Sparkles, TrendingUp } from "lucide-react";
 import { Counter } from "@/components/motion/counter";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
+import { UgcHero } from "@/components/sections/ugc-hero";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 
-const SOURCES = [
-  { icon: Globe, label: "Websites", count: 412 },
-  { icon: MapPin, label: "Google Maps", count: 386 },
-  { icon: Building2, label: "Directories", count: 274 },
-  { icon: Instagram, label: "Social", count: 212 },
-];
+/**
+ * Three UGC ad videos from /public/Video. The first is the section's
+ * visual hero; the next two are smaller supporting previews.
+ */
+const UGC = [
+  {
+    src: "/Video/UGC ad 1.mp4",
+    handle: "@aria.creates",
+    title: "AI UGC Ad — Summer drop",
+    duration: "0:18",
+    badge: "Featured · AI UGC",
+    tone: "violet" as const,
+  },
+  {
+    src: "/Video/UGC ad 2.mp4",
+    handle: "@studio.nox",
+    title: "AI Influencer — Gift",
+    duration: "0:24",
+    badge: "AI UGC",
+    tone: "indigo" as const,
+  },
+  {
+    src: "/Video/UGC ad 3.mp4",
+    handle: "@higgsfield.studio",
+    title: "AI Lifestyle Ad — GRWM",
+    duration: "0:30",
+    badge: "AI UGC",
+    tone: "blue" as const,
+  },
+] as const;
 
-const LEADS = [
-  { name: "Aarav Textiles", city: "Surat" },
-  { name: "Meera Interiors", city: "Ahmedabad" },
-  { name: "Kiran Jewellers", city: "Rajkot" },
+/** Compact live-campaign analytics row that sits under the UGC showcase. */
+const CAMPAIGNS: {
+  name: string;
+  channel: string;
+  status: "Live" | "Scheduled" | "Paused";
+  spend: string;
+  conv: number;
+  progress: number;
+}[] = [
+  { name: "Spring Drop · UGC", channel: "Meta Ads", status: "Live", spend: "₹42,800", conv: 312, progress: 78 },
+  { name: "Festive Collection", channel: "Google Ads", status: "Live", spend: "₹31,200", conv: 248, progress: 64 },
+  { name: "Loyalty Reactivation", channel: "Meta Ads", status: "Scheduled", spend: "₹9,400", conv: 41, progress: 22 },
 ];
 
 /**
- * Lead-generation preview bento — collection sources, a live lead counter, a
- * verified-leads table, and a CRM/Sheets export panel. Counters animate on
- * scroll; static under reduced motion.
+ * AI Marketing — a single, cohesive platform showcase. Vertical
+ * hierarchy in the left column:
+ *
+ *   1. Featured UGC video          (dominant)
+ *   2. Two supporting UGC videos   (smaller, side-by-side)
+ *   3. Performance dashboard       (campaigns + ROAS sparkline)
+ *
+ * Reads as one premium SaaS surface — "AI Marketing Platform" — not a
+ * stack of unrelated cards.
  */
 export function MarketingShowcase() {
   const reduce = usePrefersReducedMotion();
 
   return (
-    <Stagger className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      {/* Collection sources */}
-      <StaggerItem className="h-full">
-        <div className="flex h-full flex-col rounded-[var(--radius-card)] border border-border bg-surface p-5 shadow-[var(--vn-shadow-card)]">
-          <p className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-muted">
-            Collecting from
-          </p>
-          <div className="mt-4 flex flex-1 flex-col gap-2.5">
-            {SOURCES.map((s) => (
-              <div key={s.label} className="flex items-center gap-2.5">
-                <span className="grid size-7 shrink-0 place-items-center rounded-md border border-border bg-surface-2 text-violet-bright">
-                  <s.icon className="size-3.5" strokeWidth={1.8} />
-                </span>
-                <span className="flex-1 text-[0.8rem] text-foreground">
-                  {s.label}
-                </span>
-                <span className="font-mono text-[0.72rem] text-muted">
-                  <Counter value={s.count} />
-                </span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </StaggerItem>
+    <div className="flex flex-col gap-4">
+      {/* ---- 1. Featured UGC — the dominant visual ---- */}
+      <Stagger className="grid grid-cols-1">
+        <StaggerItem>
+          <UgcHero
+            src={UGC[0].src}
+            title={UGC[0].title}
+            handle={UGC[0].handle}
+            duration={UGC[0].duration}
+            badge={UGC[0].badge}
+            tone={UGC[0].tone}
+            featured
+          />
+        </StaggerItem>
+      </Stagger>
 
-      {/* Leads collected metric */}
-      <StaggerItem className="h-full">
-        <div className="flex h-full flex-col justify-between rounded-[var(--radius-card)] border border-border bg-surface p-5 shadow-[var(--vn-shadow-card)]">
-          <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-2 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-muted">
-              <Users className="size-3.5 text-violet-bright" /> Leads
+      {/* ---- 2. Two supporting UGC previews ---- */}
+      <Stagger className="grid grid-cols-2 gap-3 sm:gap-4">
+        {UGC.slice(1).map((u) => (
+          <StaggerItem key={u.src}>
+            <UgcHero
+              src={u.src}
+              title={u.title}
+              handle={u.handle}
+              duration={u.duration}
+              badge={u.badge}
+              tone={u.tone}
+            />
+          </StaggerItem>
+        ))}
+      </Stagger>
+
+      {/* ---- 3. Performance dashboard (campaigns + ROAS) ---- */}
+      <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-[1.55fr_1fr] sm:gap-4">
+        {/* Campaign performance list */}
+        <StaggerItem className="h-full">
+          <div className="flex h-full flex-col rounded-[var(--radius-card)] border border-border bg-surface p-5 shadow-[var(--vn-shadow-card)]">
+            <div className="flex items-center justify-between">
+              <p className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-muted">
+                Campaign performance
+              </p>
+              <span className="font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted">
+                {CAMPAIGNS.length} active
+              </span>
+            </div>
+            <div className="mt-3.5 flex flex-1 flex-col gap-2.5">
+              {CAMPAIGNS.map((c) => {
+                const tone =
+                  c.status === "Live"
+                    ? "bg-success/15 text-success border-success/30"
+                    : c.status === "Scheduled"
+                      ? "bg-violet-500/15 text-violet-bright border-violet-500/30"
+                      : "bg-white/5 text-muted border-white/10";
+                return (
+                  <div
+                    key={c.name}
+                    className="rounded-xl border border-border bg-surface-2 p-3"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <p className="truncate text-[0.78rem] font-semibold text-heading">
+                        {c.name}
+                      </p>
+                      <span
+                        className={
+                          "shrink-0 rounded-full border px-2 py-0.5 font-mono text-[0.56rem] uppercase tracking-[0.12em] " +
+                          tone
+                        }
+                      >
+                        {c.status}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex items-center justify-between font-mono text-[0.58rem] uppercase tracking-[0.1em] text-muted">
+                      <span>{c.channel}</span>
+                      <span>
+                        {c.spend} · {c.conv} conv
+                      </span>
+                    </div>
+                    <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-white/5">
+                      <m.div
+                        className="h-full rounded-full bg-[image:var(--vn-grad-brand)]"
+                        initial={{ width: 0 }}
+                        whileInView={{ width: `${c.progress}%` }}
+                        viewport={{ once: true }}
+                        transition={{
+                          duration: 0.9,
+                          ease: [0.22, 1, 0.36, 1],
+                        }}
+                      />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </StaggerItem>
+
+        {/* Meta Ads performance widget */}
+        <StaggerItem className="h-full">
+          <div className="flex h-full flex-col justify-between rounded-[var(--radius-card)] border border-border bg-surface p-5 shadow-[var(--vn-shadow-card)]">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex items-center gap-2 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-muted">
+                <BarChart3 className="size-3.5 text-violet-bright" /> Meta Ads
+              </span>
+              <span className="text-[0.72rem] font-medium text-success">+62%</span>
+            </div>
+
+            <div>
+              <p className="font-display text-[2.2rem] font-semibold leading-none text-heading">
+                <Counter value={4.8} suffix="x" />
+              </p>
+              <p className="mt-1 font-mono text-[0.56rem] uppercase tracking-[0.12em] text-muted">
+                ROAS this month
+              </p>
+            </div>
+
+            <Sparkline reduce={reduce} />
+            <div className="mt-2 flex items-center justify-between font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted">
+              <span>CTR 5.4%</span>
+              <span>CPC ₹6.20</span>
+            </div>
+          </div>
+        </StaggerItem>
+      </Stagger>
+
+      {/* ---- 4. AI creative ribbon — keeps platform identity in frame ---- */}
+      <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4">
+        <StaggerItem>
+          <div className="flex h-full items-center gap-3 rounded-[var(--radius-card)] border border-border bg-surface p-3.5 shadow-[var(--vn-shadow-card)]">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-surface-2 text-violet-bright">
+              <Sparkles className="size-4" strokeWidth={1.8} />
             </span>
-            <span className="text-[0.72rem] font-medium text-success">+24%</span>
-          </div>
-          <div>
-            <p className="font-display text-[2.4rem] font-semibold leading-none text-heading">
-              <Counter value={1284} />
-            </p>
-            <p className="mt-1 font-mono text-[0.56rem] uppercase tracking-[0.12em] text-muted">
-              Collected this month
-            </p>
-          </div>
-          <Sparkline reduce={reduce} />
-        </div>
-      </StaggerItem>
-
-      {/* Verified leads table */}
-      <StaggerItem className="h-full">
-        <div className="flex h-full flex-col rounded-[var(--radius-card)] border border-border bg-surface p-5 shadow-[var(--vn-shadow-card)]">
-          <div className="flex items-center justify-between">
-            <p className="font-mono text-[0.62rem] uppercase tracking-[0.14em] text-muted">
-              Qualified
-            </p>
-            <BadgeCheck className="size-4 text-success" strokeWidth={1.8} />
-          </div>
-          <div className="mt-3 flex flex-1 flex-col gap-2">
-            {LEADS.map((l) => (
-              <div
-                key={l.name}
-                className="flex items-center gap-2.5 rounded-lg border border-border bg-surface-2 px-3 py-2"
-              >
-                <span className="size-6 shrink-0 rounded-full bg-[image:var(--vn-grad-brand)]" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate text-[0.78rem] font-medium text-heading">
-                    {l.name}
-                  </span>
-                  <span className="font-mono text-[0.54rem] uppercase tracking-[0.1em] text-muted">
-                    {l.city}
-                  </span>
-                </span>
-                <BadgeCheck className="size-3.5 shrink-0 text-success" />
-              </div>
-            ))}
-          </div>
-        </div>
-      </StaggerItem>
-
-      {/* Export panel */}
-      <StaggerItem className="h-full">
-        <div className="relative flex h-full min-h-[220px] flex-col justify-between overflow-hidden rounded-[var(--radius-card)] border border-border bg-[image:radial-gradient(120%_100%_at_0%_0%,rgba(99,102,241,0.4),transparent_55%),radial-gradient(120%_100%_at_100%_100%,rgba(139,92,246,0.35),transparent_55%),var(--vn-surface-1)] p-5 shadow-[var(--vn-shadow-card)]">
-          <span className="w-fit rounded-full border border-white/15 bg-black/30 px-2.5 py-1 font-mono text-[0.56rem] uppercase tracking-[0.14em] text-white/90 backdrop-blur">
-            One-click export
-          </span>
-          <div className="flex flex-col gap-2.5">
-            <div className="flex items-center gap-2.5 rounded-lg border border-white/15 bg-black/25 px-3 py-2.5 backdrop-blur">
-              <FileSpreadsheet className="size-4 text-white" strokeWidth={1.8} />
-              <span className="text-[0.8rem] font-medium text-white">
-                Google Sheets
-              </span>
-            </div>
-            <div className="flex items-center gap-2.5 rounded-lg border border-white/15 bg-black/25 px-3 py-2.5 backdrop-blur">
-              <Building2 className="size-4 text-white" strokeWidth={1.8} />
-              <span className="text-[0.8rem] font-medium text-white">
-                Your CRM
-              </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[0.85rem] font-semibold text-heading">
+                AI creative set
+              </p>
+              <p className="mt-0.5 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted">
+                142 assets · 3 channels
+              </p>
             </div>
           </div>
-          <p className="relative text-[0.8rem] font-medium text-white">
-            1,284 rows ready to export
-          </p>
-        </div>
-      </StaggerItem>
-    </Stagger>
+        </StaggerItem>
+
+        <StaggerItem>
+          <div className="flex h-full items-center gap-3 rounded-[var(--radius-card)] border border-border bg-surface p-3.5 shadow-[var(--vn-shadow-card)]">
+            <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-border bg-surface-2 text-violet-bright">
+              <TrendingUp className="size-4" strokeWidth={1.8} />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p className="truncate text-[0.85rem] font-semibold text-heading">
+                Auto-optimised
+              </p>
+              <p className="mt-0.5 font-mono text-[0.6rem] uppercase tracking-[0.12em] text-muted">
+                Creative refresh on performance drop
+              </p>
+            </div>
+          </div>
+        </StaggerItem>
+      </Stagger>
+    </div>
   );
 }
 
-/** Animated area sparkline reused from the hero-dashboard treatment. */
+/** Animated area sparkline for the Meta Ads performance widget. */
 function Sparkline({ reduce }: { reduce: boolean }) {
   const pts = "0,26 14,18 28,22 42,12 56,15 70,8 84,12 98,5 112,9 126,3";
   return (
@@ -153,7 +240,7 @@ function Sparkline({ reduce }: { reduce: boolean }) {
       aria-hidden
     >
       <defs>
-        <linearGradient id="vn-lead-spark" x1="0" y1="0" x2="1" y2="0">
+        <linearGradient id="vn-mkt-spark" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0%" stopColor="#8b5cf6" />
           <stop offset="100%" stopColor="#3b82f6" />
         </linearGradient>
@@ -161,7 +248,7 @@ function Sparkline({ reduce }: { reduce: boolean }) {
       <m.polyline
         points={pts}
         fill="none"
-        stroke="url(#vn-lead-spark)"
+        stroke="url(#vn-mkt-spark)"
         strokeWidth="1.6"
         strokeLinecap="round"
         strokeLinejoin="round"

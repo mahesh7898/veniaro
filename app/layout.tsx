@@ -5,7 +5,14 @@ import "./globals.css";
 import { AppProviders } from "@/components/providers/app-providers";
 import { Header } from "@/components/layout/header";
 import { Footer } from "@/components/layout/footer";
-import { buildMetadata, organizationJsonLd } from "@/lib/seo";
+import { WhatsAppFab } from "@/components/layout/whatsapp-fab";
+import {
+  buildMetadata,
+  localBusinessJsonLd,
+  organizationJsonLd,
+  servicesCatalogJsonLd,
+  websiteJsonLd,
+} from "@/lib/seo";
 
 // Inter carries body + UI. Variable weight for tight editorial control.
 const inter = Inter({
@@ -52,12 +59,30 @@ export default function RootLayout({
           rel="stylesheet"
           href="https://api.fontshare.com/v2/css?f[]=general-sans@400,500,600,700&display=swap"
         />
+        {/* Format detection — disable auto phone/address linking on iOS so
+            our formatted contact values render exactly as designed. */}
+        <meta name="format-detection" content="telephone=no" />
       </head>
       <body className="antialiased" suppressHydrationWarning>
         <Script
           id="org-jsonld"
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd()) }}
+        />
+        <Script
+          id="website-jsonld"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd()) }}
+        />
+        <Script
+          id="local-business-jsonld"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd()) }}
+        />
+        <Script
+          id="services-jsonld"
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(servicesCatalogJsonLd()) }}
         />
         <a
           href="#main"
@@ -71,6 +96,8 @@ export default function RootLayout({
             {children}
           </main>
           <Footer />
+          {/* Floating WhatsApp CTA — global, fixed bottom-right. */}
+          <WhatsAppFab />
         </AppProviders>
       </body>
     </html>

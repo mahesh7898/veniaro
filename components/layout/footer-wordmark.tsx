@@ -8,7 +8,7 @@ export function FooterWordmark() {
   const words = Array.from({ length: 4 }, () => "Veniaro");
 
   return (
-    <div className="mt-20 overflow-hidden" aria-hidden>
+    <div className="mt-14 overflow-hidden" aria-hidden>
       <div className="vn-marquee">
         <div
           className="vn-marquee-track"
@@ -18,7 +18,7 @@ export function FooterWordmark() {
             {words.map((word, index) => (
               <span
                 key={`left-${index}`}
-                className="select-none font-display text-[clamp(5rem,20vw,16rem)] font-semibold leading-none tracking-[-0.03em] text-white/[0.05]"
+                className="select-none font-display text-[clamp(3.5rem,14vw,11rem)] font-semibold leading-none tracking-[-0.03em] text-white/[0.035]"
               >
                 {word}
               </span>
@@ -28,7 +28,7 @@ export function FooterWordmark() {
             {words.map((word, index) => (
               <span
                 key={`right-${index}`}
-                className="select-none font-display text-[clamp(5rem,20vw,16rem)] font-semibold leading-none tracking-[-0.03em] text-white/[0.05]"
+                className="select-none font-display text-[clamp(3.5rem,14vw,11rem)] font-semibold leading-none tracking-[-0.03em] text-white/[0.035]"
               >
                 {word}
               </span>
