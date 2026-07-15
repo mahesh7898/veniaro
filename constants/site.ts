@@ -5,7 +5,7 @@ export const SITE = {
   description:
     "Veniaro is an AI automation company. We build AI websites, WhatsApp agents, voice callers, workflow automation, AI marketing, and image generation that save time, grow revenue, and cut manual work.",
   twitter: "@Veniaro_co",
-  email: "hello@veniaro.com",
+  email: "hello@veniaro.in",
   // Primary contact is WhatsApp. `phone` is the display number; `whatsapp`
   // is the click-to-chat deep link (digits only, no + or spaces).
   phone: "+91 8799062644",
