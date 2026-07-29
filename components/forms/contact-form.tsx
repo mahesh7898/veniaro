@@ -2,22 +2,34 @@
 
 import { useState } from "react";
 import { ArrowUpRight, Loader2 } from "lucide-react";
+import { Turnstile } from "@marsidev/react-turnstile";
 import { Input, Textarea, Label } from "@/components/ui/input";
 import { contactSchema } from "@/lib/validation";
 import { cn } from "@/lib/utils";
 
 type Status = "idle" | "submitting" | "success" | "error";
 
-/** Accessible, validated contact form. Progressive: posts to /api/contact. */
+const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
+
+/** Accessible, validated, rate-limit-friendly contact form. */
 export function ContactForm() {
   const [status, setStatus] = useState<Status>("idle");
   const [errors, setErrors] = useState<Record<string, string>>({});
+  // CF's Turnstile auto-populates a hidden input named `cf-turnstile-response`
+  // inside its iframe — we also track it in state so we can include it explicitly.
+  const [turnstileToken, setTurnstileToken] = useState<string>("");
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrors({});
     const form = new FormData(e.currentTarget);
     const data = Object.fromEntries(form) as Record<string, string>;
+
+    // Include Turnstile token if a widget rendered. Server will skip verify
+    // when TURNSTILE_SKIP=true or when no site key was configured.
+    if (TURNSTILE_SITE_KEY && turnstileToken) {
+      data["cf-turnstile-response"] = turnstileToken;
+    }
 
     const parsed = contactSchema.safeParse(data);
     if (!parsed.success) {
@@ -36,8 +48,21 @@ export function ContactForm() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(parsed.data),
       });
-      if (!res.ok) throw new Error("Request failed");
+      if (!res.ok) {
+        const body = (await res.json().catch(() => null)) as
+          | { error?: string }
+          | null;
+        // Surface a rate-limit cue specifically — helps the legitimate user
+        // understand what happened if they hit it.
+        if (res.status === 429) {
+          setErrors({ _form: body?.error ?? "Too many requests. Please wait a minute." });
+        } else {
+          setErrors({ _form: body?.error ?? "Request failed" });
+        }
+        throw new Error("Request failed");
+      }
       setStatus("success");
+      setTurnstileToken("");
       (e.target as HTMLFormElement).reset();
     } catch {
       setStatus("error");
@@ -62,22 +87,47 @@ export function ContactForm() {
       className="flex flex-col gap-5 rounded-xl border border-border bg-surface p-6 md:p-8"
     >
       <Field id="name" label="Your name" error={errors.name}>
-        <Input id="name" name="name" autoComplete="name" placeholder="Jane Doe"
-          aria-invalid={!!errors.name} aria-describedby={errors.name ? "name-error" : undefined} />
+        <Input
+          id="name"
+          name="name"
+          autoComplete="name"
+          placeholder="Jane Doe"
+          aria-invalid={!!errors.name}
+          aria-describedby={errors.name ? "name-error" : undefined}
+        />
       </Field>
 
       <Field id="email" label="Email address" error={errors.email}>
-        <Input id="email" name="email" type="email" autoComplete="email" placeholder="jane@company.com"
-          aria-invalid={!!errors.email} aria-describedby={errors.email ? "email-error" : undefined} />
+        <Input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          placeholder="jane@company.com"
+          aria-invalid={!!errors.email}
+          aria-describedby={errors.email ? "email-error" : undefined}
+        />
       </Field>
 
       <Field id="phone" label="Phone (optional)" error={errors.phone}>
-        <Input id="phone" name="phone" type="tel" autoComplete="tel" placeholder="+91 98765 43210" />
+        <Input
+          id="phone"
+          name="phone"
+          type="tel"
+          autoComplete="tel"
+          placeholder="+91 98765 43210"
+        />
       </Field>
 
       <Field id="message" label="Your project" error={errors.message}>
-        <Textarea id="message" name="message" rows={4} placeholder="What are you building?"
-          aria-invalid={!!errors.message} aria-describedby={errors.message ? "message-error" : undefined} />
+        <Textarea
+          id="message"
+          name="message"
+          rows={4}
+          placeholder="What are you building?"
+          aria-invalid={!!errors.message}
+          aria-describedby={errors.message ? "message-error" : undefined}
+        />
       </Field>
 
       {/* Honeypot: visually hidden, ignored by humans. */}
@@ -85,6 +135,22 @@ export function ContactForm() {
         <label htmlFor="company">Company</label>
         <input id="company" name="company" tabIndex={-1} autoComplete="off" />
       </div>
+
+      {/* Turnstile widget. Hidden when no site key configured (dev fallback). */}
+      {TURNSTILE_SITE_KEY ? (
+        <Turnstile
+          siteKey={TURNSTILE_SITE_KEY}
+          onSuccess={(token) => setTurnstileToken(token)}
+          onError={() => setTurnstileToken("")}
+          onExpire={() => setTurnstileToken("")}
+          options={{ theme: "dark", size: "flexible" }}
+          className="mx-auto"
+        />
+      ) : (
+        <p className="text-center text-[0.7rem] uppercase tracking-widest text-muted/60">
+          Spam protection disabled (no TURNSTILE_SITE_KEY)
+        </p>
+      )}
 
       <button
         type="submit"
@@ -108,7 +174,7 @@ export function ContactForm() {
       <p aria-live="polite" className="min-h-5 text-center text-sm">
         {status === "error" && (
           <span className="text-[var(--vn-danger)]">
-            Something went wrong. Email us at hello@veniaro.com.
+            {errors._form ?? "Something went wrong. Email us at hello@veniaro.com."}
           </span>
         )}
       </p>

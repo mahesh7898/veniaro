@@ -8,6 +8,8 @@ export const contactSchema = z.object({
   message: z.string().min(10, "Tell us a little more (10+ characters)."),
   // Honeypot — must stay empty. Bots fill it; humans never see it.
   company: z.string().max(0).optional(),
+  // Cloudflare Turnstile token. Empty when widget disabled (dev) or skipped.
+  "cf-turnstile-response": z.string().optional(),
 });
 
 export type ContactInput = z.infer<typeof contactSchema>;
