@@ -100,9 +100,11 @@ export function Hero() {
               <Pill
                 dot
                 dotClassName="shadow-[0_0_10px_2px_rgba(167,139,250,0.7)]"
-                className="gap-2 px-3 py-1.5"
+                className="gap-2 px-3 py-1.5 whitespace-nowrap"
               >
-                <span className="vn-eyebrow !tracking-[0.14em]">{HERO.eyebrow}</span>
+                <span className="vn-eyebrow !text-[0.55rem] !tracking-[0.1em]">
+                  {HERO.eyebrow}
+                </span>
               </Pill>
             </m.div>
 

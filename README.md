@@ -85,6 +85,6 @@ public/         Static assets
 
 ## Notes / TODO before launch
 
-- Add real `public/favicon.ico`, `icon.png`, `apple-icon.png`.
+- Favicon set is wired (favicon.ico, favicon.svg, 16/32/48/180/192/512 PNGs, apple-touch-icon, android-chrome) and `app/icon.tsx` / `app/apple-icon.tsx` render the official Veniaro "V" wordmark.
 - Wire `RESEND_API_KEY` in `app/api/contact/route.ts` (delivery is stubbed).
 - Replace the Cal.com URL and case-study mockups with real assets.

@@ -3,7 +3,7 @@ export const SITE = {
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://veniaro.com",
   defaultTitle: "Veniaro | AI systems that automate your business operations",
   description:
-    "Veniaro is an AI automation company. We build AI websites, WhatsApp agents, voice callers, workflow automation, AI marketing, and image generation that save time, grow revenue, and cut manual work.",
+    "Veniaro is an AI Automation & Website Development Company. We build AI websites, WhatsApp agents, voice callers, workflow automation, AI marketing, and image generation that save time, grow revenue, and cut manual work.",
   twitter: "@Veniaro_co",
   email: "hello@veniaro.in",
   // Primary contact is WhatsApp. `phone` is the display number; `whatsapp`

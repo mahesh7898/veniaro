@@ -6,7 +6,7 @@ import type { AccentKey } from "@/constants/site";
    --------------------------------------------------------------------- */
 
 export const HERO = {
-  eyebrow: "AI Automation Company",
+  eyebrow: "AI Automation & Website Development Company",
   // `keyword` renders as the brand gradient-text signature (violet → blue).
   titleLead: "We build AI systems that automate your business",
   keyword: "operations",
@@ -318,7 +318,7 @@ export const FAQS: Faq[] = [
   {
     question: "What does Veniaro actually do?",
     answer:
-      "We're an AI automation company. We build and run AI products for your business, including websites, WhatsApp agents, voice callers, workflow automation, AI marketing, and product image generation, so repetitive work runs itself.",
+      "We're an AI Automation & Website Development Company. We build and run AI products for your business, including websites, WhatsApp agents, voice callers, workflow automation, AI marketing, and product image generation, so repetitive work runs itself.",
   },
   {
     question: "How fast can we go live?",
