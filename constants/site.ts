@@ -1,9 +1,26 @@
+/**
+ * Canonical origin, with any trailing slash removed.
+ *
+ * Normalised because several schema `@id`s are built by string concatenation
+ * (`${SITE.url}/#website`), which would produce a double slash if the env var
+ * ever ends in one — and a malformed `@id` silently disconnects that node from
+ * the rest of the entity graph.
+ */
+const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL ?? "https://veniaro.com").replace(
+  /\/+$/,
+  "",
+);
+
 export const SITE = {
   name: "Veniaro",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://veniaro.com",
-  defaultTitle: "Veniaro | AI systems that automate your business operations",
+  url: SITE_URL,
+
+  // V2 positioning: three capabilities, one team. Used verbatim as the
+  // fallback title (buildMetadata only appends " | Veniaro" to titles that are
+  // passed in), so the brand has to be in the string itself.
+  defaultTitle: "Veniaro | Websites, applications & AI systems",
   description:
-    "Veniaro is an AI Automation & Website Development Company. We build AI websites, WhatsApp agents, voice callers, workflow automation, AI marketing, and image generation that save time, grow revenue, and cut manual work.",
+    "Veniaro builds websites, applications and AI systems for modern businesses. Strategy, design, engineering and automation — under one roof.",
   twitter: "@Veniaro_co",
   email: "hello@veniaro.in",
   // Primary contact is WhatsApp. `phone` is the display number; `whatsapp`
@@ -12,7 +29,11 @@ export const SITE = {
   whatsapp: "https://wa.me/918799062644",
   logo: "/logo/veniaro-logo.png",
   // Reused across all schema @id links so the entity graph stays connected.
-  schemaId: "https://veniaro.com/#organization",
+  // Derived from `url` rather than hardcoded: with a hardcoded veniaro.com the
+  // Organization node would sit on a different origin from every other node
+  // the moment NEXT_PUBLIC_SITE_URL pointed anywhere else, and the graph would
+  // read as two unrelated entities.
+  schemaId: `${SITE_URL}/#organization`,
   // Postal address for LocalBusiness / Organization structured data.
   address: {
     country: "IN",
@@ -21,11 +42,13 @@ export const SITE = {
   },
   // Target keyword set — surfaced in metadata + schema:knowsAbout/about.
   keywords: [
+    "Website Development",
+    "Application Development",
+    "Custom Web Applications",
     "AI Automation",
     "AI Voice Calling",
     "AI Receptionist",
     "AI WhatsApp Automation",
-    "Website Development",
     "SEO Services",
     "AEO Services",
     "GEO Services",

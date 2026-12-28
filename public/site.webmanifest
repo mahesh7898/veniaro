@@ -1,13 +1,12 @@
 {
   "name": "Veniaro",
   "short_name": "Veniaro",
-  "description": "AI systems that automate your business operations. AI websites, WhatsApp agents, voice calling, workflow automation, AI marketing, and image generation.",
+  "description": "Veniaro builds websites, applications and AI systems for modern businesses. Strategy, design, engineering and automation — under one roof.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait",
-  "background_color": "#0b0b0f",
-  "theme_color": "#0b0b0f",
+  "background_color": "#f5f3ee",
+  "theme_color": "#f5f3ee",
   "lang": "en-IN",
   "categories": ["business", "productivity", "technology"],
   "icons": [

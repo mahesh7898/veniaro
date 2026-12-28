@@ -4,6 +4,8 @@ import type { Variants, Transition } from "framer-motion";
 export const EASE_VN = [0.22, 1, 0.36, 1] as const;
 /** Luxurious settle — long tail, matches --vn-ease-out. */
 export const EASE_OUT = [0.16, 1, 0.3, 1] as const;
+/** V2 "Paper & Press" snap — instant departure, hard stop. Matches --vb-ease-snap. */
+export const EASE_SNAP = [0.2, 0, 0, 1] as const;
 
 export const DURATION = {
   micro: 0.2,

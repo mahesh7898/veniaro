@@ -2,11 +2,36 @@ import { ImageResponse } from "next/og";
 import { SITE } from "@/constants/site";
 
 export const runtime = "edge";
-export const alt = "Veniaro, AI systems that automate your business operations";
+export const alt = "Veniaro — websites, applications and AI systems";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-/** Branded OpenGraph card generated at the edge. */
+/**
+ * The social card, in the V2 "Paper & Press" system.
+ *
+ * Rebuilt from the pre-V2 version, which was a dark violet-gradient card
+ * reading "Digital products, engineered like couture" — the wrong positioning
+ * and the exact glossy-AI-startup look the design brief rules out. This is the
+ * one Veniaro image most people see before they see the site, so it has to be
+ * the same object as the site: warm paper, hard ink rules, one accent, zero
+ * gradients.
+ *
+ * No webfont is fetched. `next/og` would need the Archivo binary at request
+ * time, and a card that depends on a third-party font request is a card that
+ * silently fails to render; weight here comes from scale and 8px ink rules
+ * instead, which is how the system works on the page too.
+ *
+ * Deliberately not per-route: `buildMetadata` sets `openGraph.images`
+ * explicitly, which takes precedence over Next's file convention, so adding
+ * `opengraph-image.tsx` under a segment would have no effect until that route
+ * also passes `ogImage`. One brand card, and the differentiation lives in the
+ * per-route title and description that sit next to it in the preview.
+ */
+const PAPER = "#f5f3ee";
+const INK = "#0b0b0c";
+const ACCENT = "#3a2be8";
+const MUTED = "#6a6a72";
+
 export default function OgImage() {
   return new ImageResponse(
     (
@@ -17,63 +42,121 @@ export default function OgImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          background: "#0b0b0f",
-          backgroundImage:
-            "radial-gradient(1000px 500px at 15% -10%, rgba(139,92,246,0.35), transparent), radial-gradient(900px 500px at 100% 110%, rgba(37,99,235,0.3), transparent)",
-          padding: 80,
-          color: "#ffffff",
+          background: PAPER,
+          color: INK,
+          border: `10px solid ${INK}`,
         }}
       >
+        {/* Masthead: mark, wordmark, and the three capabilities as a label. */}
         <div
           style={{
             display: "flex",
             alignItems: "center",
-            gap: 20,
-            fontSize: 40,
-            letterSpacing: "-0.02em",
+            justifyContent: "space-between",
+            borderBottom: `8px solid ${INK}`,
+            padding: "34px 56px",
           }}
         >
-          {/* Official Veniaro "V" wordmark, inline so it renders crisply */}
-          <svg
-            viewBox="0 0 64 64"
-            width={56}
-            height={56}
-            style={{ display: "block" }}
+          <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
+            <div style={{ width: 26, height: 26, background: INK }} />
+            <div
+              style={{
+                fontSize: 38,
+                fontWeight: 700,
+                letterSpacing: "-0.03em",
+                textTransform: "uppercase",
+              }}
+            >
+              Veniaro
+            </div>
+          </div>
+          <div
+            style={{
+              display: "flex",
+              fontSize: 21,
+              letterSpacing: "0.16em",
+              textTransform: "uppercase",
+              color: MUTED,
+            }}
           >
-            <defs>
-              <linearGradient id="vGradOg" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stopColor="#3b82f6" />
-                <stop offset="55%" stopColor="#6366f1" />
-                <stop offset="100%" stopColor="#a855f7" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M 16 16 L 26 16 L 32 36 L 38 16 L 48 16 L 36 48 L 28 48 Z"
-              fill="url(#vGradOg)"
-            />
-            <rect x="50" y="12" width="3" height="3" fill="#a855f7" />
-            <rect x="46" y="20" width="3" height="3" fill="#7c3aed" />
-            <rect x="42" y="14" width="2.5" height="2.5" fill="#60a5fa" />
-            <rect x="48" y="26" width="2.5" height="2.5" fill="#60a5fa" />
-            <rect x="44" y="30" width="2" height="2" fill="#a855f7" />
-            <rect x="50" y="34" width="2" height="2" fill="#a78bfa" />
-            <rect x="46" y="38" width="1.5" height="1.5" fill="#c4b5fd" />
-          </svg>
-          Veniaro
+            Product studio
+          </div>
         </div>
+
+        {/* The positioning, stated once, at the size it deserves. */}
         <div
           style={{
-            fontSize: 68,
-            lineHeight: 1.1,
-            maxWidth: 900,
-            letterSpacing: "-0.02em",
+            display: "flex",
+            flexDirection: "column",
+            padding: "0 56px",
           }}
         >
-          Digital products, engineered like{" "}
-          <span style={{ color: "#a78bfa" }}>couture</span>.
+          <div
+            style={{
+              display: "flex",
+              fontSize: 78,
+              fontWeight: 700,
+              lineHeight: 1.04,
+              letterSpacing: "-0.035em",
+              textTransform: "uppercase",
+              maxWidth: 940,
+            }}
+          >
+            We build websites, applications &amp; AI systems.
+          </div>
+          <div
+            style={{
+              display: "flex",
+              marginTop: 26,
+              fontSize: 27,
+              lineHeight: 1.4,
+              color: "#2c2c31",
+              maxWidth: 820,
+            }}
+          >
+            Strategy, design, engineering and automation — under one roof.
+          </div>
         </div>
-        <div style={{ fontSize: 28, color: "#9ca3af" }}>
-          {SITE.url.replace("https://", "")}
+
+        {/* Ink footer band: the three capabilities, then the domain. */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            background: INK,
+            color: PAPER,
+            padding: "26px 56px",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 34 }}>
+            {["Websites", "Applications", "AI Automation"].map((item, i) => (
+              <div
+                key={item}
+                style={{ display: "flex", alignItems: "center", gap: 12 }}
+              >
+                <div
+                  style={{
+                    width: 12,
+                    height: 12,
+                    background: i === 0 ? ACCENT : PAPER,
+                  }}
+                />
+                <div
+                  style={{
+                    fontSize: 22,
+                    letterSpacing: "0.1em",
+                    textTransform: "uppercase",
+                  }}
+                >
+                  {item}
+                </div>
+              </div>
+            ))}
+          </div>
+          <div style={{ display: "flex", fontSize: 22, letterSpacing: "0.06em" }}>
+            {SITE.url.replace("https://", "").replace(/\/$/, "")}
+          </div>
         </div>
       </div>
     ),

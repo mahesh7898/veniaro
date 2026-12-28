@@ -1,5 +1,6 @@
 @import "tailwindcss";
 @import "../styles/tokens.css";
+@import "../styles/brutal.css";
 
 /* ---------------------------------------------------------------------
    Tailwind v4 theme mapping — expose design tokens as utilities.
@@ -69,6 +70,68 @@
   --animate-accordion-up: accordion-up var(--vn-dur-std) var(--vn-ease);
 }
 
+/* ---------------------------------------------------------------------
+   Veniaro V2 theme mapping — the neo-brutalist "Paper & Press" system.
+   Deliberately `vb-` prefixed so V2 utilities (bg-vb-paper, text-vb-ink,
+   shadow-vb, font-vb-display) cannot collide with the legacy dark names
+   above. Prefixes are dropped once the legacy page is retired.
+   --------------------------------------------------------------------- */
+@theme inline {
+  --color-vb-paper: var(--vb-paper);
+  --color-vb-paper-2: var(--vb-paper-2);
+  --color-vb-paper-3: var(--vb-paper-3);
+  --color-vb-ink: var(--vb-ink);
+  --color-vb-ink-2: var(--vb-ink-2);
+  --color-vb-ink-3: var(--vb-ink-3);
+  --color-vb-body: var(--vb-body);
+  --color-vb-muted: var(--vb-muted);
+  --color-vb-hairline: var(--vb-hairline);
+  --color-vb-accent: var(--vb-accent);
+  --color-vb-accent-deep: var(--vb-accent-deep);
+  --color-vb-accent-tint: var(--vb-accent-tint);
+  --color-vb-lime: var(--vb-lime);
+  --color-vb-on-ink: var(--vb-on-ink);
+  /* Meta text on an ink panel. The token has existed in styles/brutal.css
+     since the start (and flips inside .vb-inverse) but was never exposed as a
+     utility; the chat panel's ink header is the first thing that needs it. */
+  --color-vb-on-ink-muted: var(--vb-on-ink-muted);
+  --color-vb-on-accent: var(--vb-on-accent);
+
+  --font-vb-display: var(--vb-font-display);
+
+  --text-vb-display: var(--vb-fs-display);
+  --text-vb-h1: var(--vb-fs-h1);
+  --text-vb-h2: var(--vb-fs-h2);
+  --text-vb-h3: var(--vb-fs-h3);
+  --text-vb-lead: var(--vb-fs-lead);
+  /* No --text-vb-body on purpose. `text-*` resolves against the font-size
+     namespace before the colour namespace, so a --text-vb-body entry would
+     shadow --color-vb-body and turn every `text-vb-body` in the codebase into
+     a font size instead of the body colour it is written to mean. The body
+     size is inherited from `.vb-root` anyway, so the size utility is dead
+     weight. Same reason there is no --text-vb-ink or --text-vb-muted. */
+  --text-vb-small: var(--vb-fs-small);
+  --text-vb-label: var(--vb-fs-label);
+
+  --shadow-vb-xs: var(--vb-shadow-xs);
+  --shadow-vb-sm: var(--vb-shadow-sm);
+  --shadow-vb: var(--vb-shadow);
+  --shadow-vb-lg: var(--vb-shadow-lg);
+  --shadow-vb-accent: var(--vb-shadow-accent);
+
+  --ease-vb-snap: var(--vb-ease-snap);
+  --ease-vb-out: var(--vb-ease-out);
+
+  /* V2's own accordion timing. The unprefixed `--animate-accordion-*` pair
+     above is still wired to the legacy `--vn-*` tokens and is still used by
+     components/ui/accordion.tsx, so the V2 FAQ gets its own rather than
+     retiming the dark page on the way past. Shares the keyframes. */
+  --animate-vb-accordion-down: accordion-down var(--vb-dur) var(--vb-ease-snap);
+  --animate-vb-accordion-up: accordion-up var(--vb-dur) var(--vb-ease-snap);
+
+  --container-vb: var(--vb-container);
+}
+
 @keyframes accordion-down {
   from {
     height: 0;
@@ -102,7 +165,11 @@
 
   body {
     margin: 0;
-    background: var(--vn-bg);
+    /* Paper, as of the V2 homepage swap: `/` is now a V2 route, so the
+       document canvas has to match it or an overscroll rubber-band on iOS
+       flashes the old near-black behind the page. The one remaining dark route
+       (`/legacy-home`) paints its own background in app/(legacy)/layout.tsx. */
+    background: var(--vb-paper);
     color: var(--vn-text-soft);
     font-family: var(--vn-font-sans);
     font-size: 1rem;

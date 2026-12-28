@@ -1,0 +1,794 @@
+/* =====================================================================
+   Veniaro V2 — "Paper & Press"
+   Neo-Brutalist + Minimalist token layer.
+
+   Additive by design: every custom property is namespaced `--vb-*` so the
+   legacy dark system in styles/tokens.css keeps rendering untouched while
+   V2 routes are built. Consumed by app/globals.css via @theme inline.
+
+   Principles
+   - Warm paper, near-black ink. No gradients as decoration.
+   - Structure is drawn, not implied: 2px ink borders, zero-blur shadows.
+   - Radius is 0. Weight comes from type and border, never from glow.
+   - One electric accent. Lime is a rare interactive punctuation mark.
+   ===================================================================== */
+
+:root {
+  /* ---- Surfaces ---- */
+  --vb-paper: #f5f3ee; /* primary canvas — warm off-white */
+  --vb-paper-2: #ece8e0; /* recessed band / alternating section */
+  --vb-paper-3: #e0dbd1; /* inset wells, table rows */
+
+  /* ---- Ink ---- */
+  --vb-ink: #0b0b0c; /* borders, headings, hard shadows */
+  --vb-ink-2: #17171a; /* dark full-bleed panels */
+  --vb-ink-3: #26262b; /* raised surface inside a dark panel */
+  --vb-body: #2c2c31; /* body copy on paper */
+  /* Meta, captions, disabled. Darkened from #6a6a72, which cleared 4.5:1 on
+     --vb-paper (4.79) but not on --vb-paper-2 (4.35) — and `.vb-label` is
+     11.2px, so it needs the AA small-text ratio on every recessed section,
+     which is where half the eyebrows live. #5c5c64 is 5.5:1 on paper-2. */
+  --vb-muted: #5c5c64;
+  --vb-hairline: rgba(11, 11, 12, 0.16); /* internal dividers only */
+
+  /* Text used on top of ink panels */
+  --vb-on-ink: #f5f3ee;
+  --vb-on-ink-muted: #9b9ba4;
+  --vb-hairline-inverse: rgba(245, 243, 238, 0.18);
+
+  /* ---- Accent ---- */
+  --vb-accent: #3a2be8; /* electric indigo — the single brand accent */
+  --vb-accent-deep: #2a1fc0; /* pressed / active */
+  --vb-accent-tint: rgba(58, 43, 232, 0.1); /* wash behind live elements */
+  --vb-lime: #c8f531; /* rare: live state, product moments */
+  --vb-on-accent: #ffffff;
+
+  /* ---- Structure ----
+     A single border weight everywhere keeps the system honest. Hard
+     shadows are pure offsets: no blur, no spread, no opacity fade. */
+  --vb-line: 2px;
+  --vb-line-heavy: 3px;
+  --vb-shadow-xs: 2px 2px 0 var(--vb-ink);
+  --vb-shadow-sm: 4px 4px 0 var(--vb-ink);
+  --vb-shadow: 6px 6px 0 var(--vb-ink);
+  --vb-shadow-lg: 10px 10px 0 var(--vb-ink);
+  --vb-shadow-accent: 6px 6px 0 var(--vb-accent);
+
+  /* ---- Type families ----
+     Display: Archivo (industrial grotesk, loaded by app/(site)/layout).
+     Body: Inter. Technical labels + data: Geist Mono. */
+  --vb-font-display: var(--font-archivo), "Archivo", var(--font-inter), system-ui,
+    sans-serif;
+  --vb-font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
+  --vb-font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
+
+  /* ---- Type scale (fluid, editorial) ----
+     Floors are set so the longest real headline on each surface still fits a
+     320px viewport: the display floor was 2.6rem, at which "APPLICATIONS,"
+     alone measures wider than the content column on a small phone. */
+  --vb-fs-display: clamp(2.25rem, 7.4vw, 6.75rem); /* hero only */
+  --vb-fs-h1: clamp(2.15rem, 5.4vw, 4.5rem); /* page titles */
+  --vb-fs-h2: clamp(1.75rem, 3.9vw, 3.25rem); /* section titles */
+  /* Card/block titles that need h2 weight at less than section scale — the
+     homepage capability cards, /websites' growth pillars, /applications' three
+     kinds, /ai-automation's six system names. Those four had drifted to four
+     hand-written clamps for one role: 2.4vw→2.1rem, 2.2vw→2rem, 2.2vw→1.95rem
+     and 2.6vw→2.35rem. One step now, sitting between --vb-fs-h3 and
+     --vb-fs-h2; the visible change is that the widest (the system names) no
+     longer outgrow the capability cards. */
+  --vb-fs-h2-card: clamp(1.55rem, 2.3vw, 2.1rem);
+  --vb-fs-h3: clamp(1.2rem, 1.35vw + 0.85rem, 1.55rem); /* card titles */
+  --vb-fs-lead: clamp(1.05rem, 1.3vw, 1.3rem); /* standfirst copy */
+  --vb-fs-body: 1.0125rem;
+  --vb-fs-small: 0.9rem;
+  --vb-fs-label: 0.7rem; /* mono uppercase eyebrow */
+  /* Mono meta: list rows, footnotes, expansions, inline error text. One step
+     above --vb-fs-label because it is read as a sentence rather than scanned
+     as a tag, and it was already written as a literal `text-[0.72rem]` in ten
+     places before it had a name. Distinct from the chat panel's tighter mono
+     sizes (0.6–0.68rem), which belong to that compact surface, not here. */
+  --vb-fs-meta: 0.72rem;
+  --vb-fs-index: clamp(2.5rem, 4vw, 3.75rem); /* 01 / 02 / 03 numerals */
+
+  /* ---- Layout & rhythm ---- */
+  --vb-container: 1320px;
+  --vb-gutter: clamp(20px, 5vw, 64px);
+  --vb-section-y: clamp(72px, 8.5vw, 132px);
+  --vb-block: clamp(32px, 3.6vw, 56px);
+  /* One step between `--vb-block` and `--vb-section-y`. Exists because the
+     footer's top row needed more air than a block and less than a full
+     section, and had been carrying that as an inline `py-[clamp(48px,6vw,88px)]`
+     — a third rhythm value that was in the layout but not in the scale. */
+  --vb-block-lg: clamp(48px, 6vw, 88px);
+
+  /* ---- Motion ----
+     Snap for state changes, out for reveals. Nothing loops by default. */
+  --vb-ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --vb-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --vb-dur-fast: 130ms;
+  --vb-dur: 260ms;
+}
+
+/* ---------------------------------------------------------------------
+   Type primitives. Every V2 heading goes through one of these so the
+   hierarchy cannot drift between pages.
+   --------------------------------------------------------------------- */
+@layer components {
+  .vb-display {
+    font-family: var(--vb-font-display);
+    font-size: var(--vb-fs-display);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.035em;
+    text-transform: uppercase;
+    color: var(--vb-ink);
+    text-wrap: balance;
+  }
+
+  .vb-h1 {
+    font-family: var(--vb-font-display);
+    font-size: var(--vb-fs-h1);
+    font-weight: 700;
+    line-height: 0.94;
+    letter-spacing: -0.032em;
+    text-transform: uppercase;
+    color: var(--vb-ink);
+    text-wrap: balance;
+  }
+
+  .vb-h2 {
+    font-family: var(--vb-font-display);
+    font-size: var(--vb-fs-h2);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.028em;
+    text-transform: uppercase;
+    color: var(--vb-ink);
+    text-wrap: balance;
+  }
+
+  /* Same voice as .vb-h2, one step down. Written out rather than composed
+     because CSS has no `extends` — if either changes, change both. */
+  .vb-h2-card {
+    font-family: var(--vb-font-display);
+    font-size: var(--vb-fs-h2-card);
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.028em;
+    text-transform: uppercase;
+    color: var(--vb-ink);
+    text-wrap: balance;
+  }
+
+  .vb-h3 {
+    font-family: var(--vb-font-display);
+    font-size: var(--vb-fs-h3);
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+    color: var(--vb-ink);
+  }
+
+  .vb-lead {
+    font-family: var(--vb-font-sans);
+    font-size: var(--vb-fs-lead);
+    line-height: 1.5;
+    letter-spacing: -0.011em;
+    color: var(--vb-body);
+    text-wrap: pretty;
+  }
+
+  /* Compact technical label. The system's connective tissue: section
+     eyebrows, card meta, diagram nodes, table headers. */
+  .vb-label {
+    font-family: var(--vb-font-mono);
+    font-size: var(--vb-fs-label);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--vb-muted);
+  }
+
+  /* Mono meta text. Deliberately thinner than `.vb-label`: it sets the family
+     and the size and stops there, because the ten call sites genuinely differ
+     in the rest — some are uppercase and some are not, tracking runs 0.06em to
+     0.1em, and the colour is muted on paper but accent for form errors. Those
+     stay at the call site; only the size is a system decision, and this is the
+     one place it is now written down. */
+  .vb-meta {
+    font-family: var(--vb-font-mono);
+    font-size: var(--vb-fs-meta);
+  }
+
+  /* Oversized ordinal numeral — 01 / 02 / 03. Deliberately outlined so it
+     reads as structure rather than decoration. Stroke matches `--vb-line`: at
+     1.5px the ordinals read lighter than every rule and frame around them,
+     which made them look like a different system rather than the same pen. */
+  .vb-index {
+    font-family: var(--vb-font-display);
+    font-size: var(--vb-fs-index);
+    font-weight: 700;
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--vb-ink);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Inverse scope. Full-bleed dark sections re-point the ink/paper tokens
+   instead of redefining components, so every utility below — including
+   the hard shadows, which reference --vb-ink — flips automatically.
+   --------------------------------------------------------------------- */
+@layer components {
+  .vb-inverse {
+    --vb-paper: #17171a;
+    --vb-paper-2: #1f1f24;
+    --vb-paper-3: #26262b;
+    --vb-ink: #f5f3ee;
+    --vb-ink-2: #ece8e0;
+    --vb-ink-3: #e0dbd1;
+    --vb-body: #d5d3cc;
+    --vb-muted: #9b9ba4;
+    --vb-hairline: rgba(245, 243, 238, 0.18);
+    /* "Ink" is now the light value, so text drawn on top of it must be dark.
+       Without this flip, `bg-vb-ink text-vb-on-ink` — the primary button, the
+       selected flow node, the chosen form chip — renders light on light. */
+    --vb-on-ink: #0b0b0c;
+    --vb-on-ink-muted: #6a6a72;
+    --vb-accent: #7c6cff;
+    --vb-accent-deep: #6354f5;
+    --vb-accent-tint: rgba(124, 108, 255, 0.16);
+    --vb-on-accent: #0b0b0c;
+
+    background-color: var(--vb-paper);
+    color: var(--vb-body);
+  }
+}
+
+/* ---------------------------------------------------------------------
+   Structure utilities
+   --------------------------------------------------------------------- */
+@layer utilities {
+  /* Bordered surface with a hard offset shadow. The system's default box. */
+  .vb-frame {
+    background-color: var(--vb-paper);
+    border: var(--vb-line) solid var(--vb-ink);
+    box-shadow: var(--vb-shadow);
+  }
+  .vb-frame-sm {
+    background-color: var(--vb-paper);
+    border: var(--vb-line) solid var(--vb-ink);
+    box-shadow: var(--vb-shadow-sm);
+  }
+  /* Border only — for dense grids where stacked shadows would get noisy. */
+  .vb-frame-flat {
+    background-color: var(--vb-paper);
+    border: var(--vb-line) solid var(--vb-ink);
+  }
+
+  /* The signature interaction: a framed surface behaves like a physical
+     key. Hover lifts it off the page, pressing drives it flush.
+
+     Hover is gated on a real pointer. Without the gate a tap on a touch
+     device leaves the element parked in its hovered state — lifted, with the
+     large shadow — until the next tap somewhere else, which on the fixed chat
+     launcher and the menu trigger reads as a stuck button. `:active` is not
+     gated: it is the correct feedback for a finger.
+
+     Transform moves on the compositor; the shadow repaint is the deliberate
+     cost of the look, which is why the soft variant exists for large cards. */
+  .vb-press {
+    transition:
+      transform var(--vb-dur-fast) var(--vb-ease-snap),
+      box-shadow var(--vb-dur-fast) var(--vb-ease-snap),
+      background-color var(--vb-dur) var(--vb-ease-out);
+  }
+  .vb-press:active {
+    transform: translate3d(4px, 4px, 0);
+    box-shadow: 0 0 0 var(--vb-ink);
+  }
+  /* Quieter variant for cards, which are large and shouldn't jump. */
+  .vb-press-soft {
+    transition:
+      transform var(--vb-dur-fast) var(--vb-ease-snap),
+      box-shadow var(--vb-dur-fast) var(--vb-ease-snap);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .vb-press:hover {
+      transform: translate3d(-2px, -2px, 0);
+      box-shadow: var(--vb-shadow-lg);
+    }
+    .vb-press-soft:hover {
+      transform: translate3d(-3px, -3px, 0);
+      box-shadow: var(--vb-shadow-lg);
+    }
+  }
+
+  /* Heavy horizontal rule — the section separator. */
+  .vb-rule {
+    height: 0;
+    border: 0;
+    border-top: var(--vb-line) solid var(--vb-ink);
+  }
+  .vb-rule-hair {
+    height: 0;
+    border: 0;
+    border-top: 1px solid var(--vb-hairline);
+  }
+
+  /* Small bordered mono tag — service categories, tech names, statuses. */
+  .vb-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0.55rem;
+    font-family: var(--vb-font-mono);
+    font-size: var(--vb-fs-label);
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--vb-ink);
+    border: var(--vb-line) solid var(--vb-ink);
+    background-color: transparent;
+  }
+
+  /* Inline text link — the underline thickens rather than moves. */
+  .vb-link {
+    color: var(--vb-ink);
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    transition: text-decoration-thickness var(--vb-dur-fast) var(--vb-ease-snap);
+  }
+  .vb-link:hover {
+    text-decoration-thickness: 4px;
+    text-decoration-color: var(--vb-accent);
+  }
+
+  /* Structured column guides. One decorative element, and it is literally
+     the grid the layout is built on. Sparing use only. */
+  .vb-colguides {
+    background-image: repeating-linear-gradient(
+      to right,
+      var(--vb-hairline) 0 1px,
+      transparent 1px calc(100% / 6)
+    );
+  }
+}
+
+/* ---------------------------------------------------------------------
+   V2 root scope. app/(site)/layout.tsx wraps every V2 route in `.vb-root`
+   so the legacy dark base rules in app/globals.css (white headings, a
+   translucent-white default border colour) cannot leak onto paper.
+   Lives in @layer base so real utility classes still win.
+   --------------------------------------------------------------------- */
+@layer base {
+  .vb-root {
+    background-color: var(--vb-paper);
+    color: var(--vb-body);
+    font-family: var(--vb-font-sans);
+    font-size: var(--vb-fs-body);
+    line-height: 1.6;
+    letter-spacing: -0.008em;
+  }
+
+  .vb-root :is(h1, h2, h3, h4, h5, h6) {
+    font-family: var(--vb-font-display);
+    color: var(--vb-ink);
+    letter-spacing: -0.028em;
+  }
+
+  .vb-root,
+  .vb-root *,
+  .vb-root *::before,
+  .vb-root *::after {
+    border-color: var(--vb-ink);
+  }
+
+  .vb-root ::selection {
+    background-color: var(--vb-lime);
+    color: var(--vb-ink);
+  }
+
+  .vb-root :focus-visible {
+    outline: var(--vb-line-heavy) solid var(--vb-accent);
+    outline-offset: 2px;
+    border-radius: 0;
+  }
+}
+
+/* ---------------------------------------------------------------------
+   No-script safety net for scroll reveals.
+
+   framer-motion resolves a component's `initial` prop into an inline style
+   during render — including the server render — so `Reveal`/`RevealItem`
+   ship as `opacity: 0` in the HTML and only become visible once the motion
+   chunk hydrates and the element enters the viewport. That is the right
+   trade for the animation, and a blank page if the JS never runs. Every
+   revealing wrapper carries `data-reveal`; this forces it visible when
+   scripting is unavailable.
+
+   Unlayered and `!important` so it beats the inline style — the only way to
+   outrank one. `app/(site)/layout.tsx` repeats the rule inside `<noscript>`
+   for engines that do not support the `scripting` media feature.
+   --------------------------------------------------------------------- */
+@media (scripting: none) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* Reduced motion needs the same net, for a subtler reason.
+   `usePrefersReducedMotion` is a `useSyncExternalStore` read whose server
+   snapshot is `false`, so the *mount* render always registers the animation
+   and bakes `opacity: 0` into the inline style. The store's first commit then
+   swaps in `initial={false}` / `whileInView={undefined}`, which removes the
+   only thing that would have animated the opacity back up — so anything not
+   already in view at hydration would stay invisible for the session.
+
+   Deliberately not solved by seeding the snapshot from `matchMedia`: that
+   would make the hydration markup disagree with the server HTML. A static
+   rule is cheaper and cannot desync. The global reduced-motion block in
+   app/globals.css only zeroes durations, so it does not cover this. */
+@media (prefers-reduced-motion: reduce) {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+/* =====================================================================
+   Veniaro AI — the character. See components/v2/veniaro-bot.tsx.
+
+   All of the bot's motion lives here rather than in framer-motion, for
+   three reasons: nothing runs on the JS thread per frame, a state change
+   is a class swap rather than a re-render, and one media query at the
+   bottom switches the whole personality off for reduced motion.
+
+   Only two things loop: a 4.5s breathe and a blink on a 7s cycle. Both
+   are transform-only, so they composite. Every other state is bound to
+   something that is actually happening — a request in flight, a pointer
+   on the widget, a reply that just landed — so none of them run for long.
+
+   The palette is deliberately hardcoded rather than tokenised. `--vb-*`
+   surface tokens flip inside `.vb-inverse`, and a character whose white
+   shell turns dark on a dark panel is no longer the same character. The
+   values are the site's own (`--vb-paper`, `--vb-ink`, `--vb-lime`), just
+   pinned so inversion cannot reach them — which is exactly what the
+   reference sheet shows, the same white bot on light and dark headers.
+   ===================================================================== */
+.vb-bot {
+  --bot-shell: #f5f3ee;
+  --bot-ink: #0b0b0c;
+  --bot-lime: #c8f531;
+  overflow: visible;
+}
+
+.vb-bot__shell,
+.vb-bot__body {
+  fill: var(--bot-shell);
+  stroke: var(--bot-ink);
+}
+.vb-bot__display,
+.vb-bot__pod {
+  fill: var(--bot-ink);
+}
+.vb-bot__mark {
+  stroke: var(--bot-ink);
+  fill: none;
+}
+.vb-bot__eyes rect,
+.vb-bot__dot,
+.vb-bot__bar {
+  fill: var(--bot-lime);
+}
+.vb-bot__smile path {
+  stroke: var(--bot-lime);
+}
+.vb-bot__sparks {
+  stroke: var(--bot-ink);
+}
+.vb-bot__ring {
+  stroke: var(--bot-lime);
+}
+
+/* Everything that is not the resting face starts hidden. Swapping which
+   group is visible is how an expression changes — no element moves to
+   make room, so nothing reflows. */
+.vb-bot__dots,
+.vb-bot__wave,
+.vb-bot__smile,
+.vb-bot__sparks,
+.vb-bot__ring {
+  opacity: 0;
+}
+.vb-bot__eyes,
+.vb-bot__dots,
+.vb-bot__wave,
+.vb-bot__smile,
+.vb-bot__sparks,
+.vb-bot__ring {
+  transition: opacity var(--vb-dur-fast) var(--vb-ease-snap);
+}
+
+.vb-bot__eyes rect,
+.vb-bot__dot,
+.vb-bot__bar,
+.vb-bot__ring {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* Eye tracking. `--bot-look` is −1…1, written as an inline custom property by
+   the launcher; the CSS turns it into ±1.4 user units and smooths it. Doing it
+   this way means the pointer moving does not re-render the component — React
+   sets one property and the compositor does the rest. */
+.vb-bot__eyes {
+  transform: translateX(calc(var(--bot-look, 0) * 1.4px));
+  transition: transform 90ms var(--vb-ease-out);
+}
+
+/* ---- IDLE / MINIMIZED ----------------------------------------------
+   A breathe of 0.6px and a blink. That is the entire resting state: the
+   brief's "alive without distracting", and the reason the body is not
+   allowed to bounce on its own. */
+.vb-bot--idle,
+.vb-bot--minimized {
+  animation: vb-bot-breathe 4.5s var(--vb-ease-out) infinite;
+}
+.vb-bot--idle .vb-bot__eyes rect,
+.vb-bot--minimized .vb-bot__eyes rect {
+  animation: vb-bot-blink 7s var(--vb-ease-snap) infinite;
+}
+/* 30ms apart, because two eyelids that close in perfect lockstep read as
+   a shutter rather than a blink. */
+.vb-bot--idle .vb-bot__eyes rect:last-child,
+.vb-bot--minimized .vb-bot__eyes rect:last-child {
+  animation-delay: 0.03s;
+}
+/* A slow look around while resting, on an 11s cycle so it never lines up with
+   the 7s blink — two loops at coprime-ish periods stop the idle state from
+   feeling like a repeating GIF. Amplitude is smaller than the pointer tracking
+   (±0.9 vs ±1.4 units) so a deliberate glance always beats an idle one.
+   Suppressed while the pointer is driving the eyes, which is what the
+   `:not([style])` does: the launcher only sets the inline property when it has
+   a value to set. */
+.vb-bot--idle:not([style]) .vb-bot__eyes,
+.vb-bot--minimized:not([style]) .vb-bot__eyes {
+  animation: vb-bot-glance 11s var(--vb-ease-out) infinite;
+}
+
+/* ---- ATTENTION / HOVER ---------------------------------------------
+   Ring, sparks, and eyes a touch taller. Fast — this has to feel like a
+   reaction, not a transition. No glow: the ring is a 2px stroke, the same
+   weight as everything else. */
+.vb-bot--attention {
+  transform: translateY(-1px);
+}
+.vb-bot--attention .vb-bot__ring,
+.vb-bot--attention .vb-bot__sparks {
+  opacity: 1;
+}
+.vb-bot--attention .vb-bot__eyes rect {
+  transform: scaleY(1.08);
+}
+
+/* ---- WAKE (click) --------------------------------------------------
+   One 280ms bounce, inside the brief's 200–400ms window, then the panel
+   opens over the top of it. */
+.vb-bot--wake {
+  animation: vb-bot-wake 0.28s var(--vb-ease-snap) 1;
+}
+.vb-bot--wake .vb-bot__eyes rect {
+  transform: scaleY(0.72);
+}
+
+/* ---- THINKING ------------------------------------------------------
+   Eyes out, three dots in, stepping left to right. Deliberately not a
+   spinner: a spinner says "the page is loading", dots say "someone is
+   composing". */
+.vb-bot--thinking .vb-bot__eyes {
+  opacity: 0;
+}
+.vb-bot--thinking .vb-bot__dots {
+  opacity: 1;
+}
+.vb-bot--thinking .vb-bot__dot {
+  animation: vb-bot-dot 1.05s var(--vb-ease-snap) infinite;
+}
+.vb-bot--thinking .vb-bot__dot:nth-child(2) {
+  animation-delay: 0.14s;
+}
+.vb-bot--thinking .vb-bot__dot:nth-child(3) {
+  animation-delay: 0.28s;
+}
+
+/* ---- RESPONDING ----------------------------------------------------
+   A reply has landed. One slow pulse of the eyes, nothing else — the
+   text arriving is the real event; this only marks who it came from. */
+.vb-bot--responding .vb-bot__eyes rect {
+  animation: vb-bot-pulse 0.9s var(--vb-ease-out) infinite;
+}
+
+/* ---- LISTENING (reserved for voice input) --------------------------- */
+.vb-bot--listening .vb-bot__ring {
+  opacity: 1;
+  animation: vb-bot-ring 1.6s var(--vb-ease-out) infinite;
+}
+.vb-bot--listening .vb-bot__eyes rect {
+  transform: scaleY(1.12);
+}
+
+/* ---- SPEAKING (reserved for voice output) ---------------------------
+   Waveform replaces the eyes, four bars on staggered delays. */
+.vb-bot--speaking .vb-bot__eyes {
+  opacity: 0;
+}
+.vb-bot--speaking .vb-bot__wave {
+  opacity: 1;
+}
+.vb-bot--speaking .vb-bot__bar {
+  animation: vb-bot-wave 0.62s var(--vb-ease-out) infinite;
+}
+.vb-bot--speaking .vb-bot__bar:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.vb-bot--speaking .vb-bot__bar:nth-child(3) {
+  animation-delay: 0.2s;
+}
+.vb-bot--speaking .vb-bot__bar:nth-child(4) {
+  animation-delay: 0.3s;
+}
+
+/* ---- HAPPY / SUCCESS ------------------------------------------------
+   Arcs instead of bars, one nod, then the caller drops it back to idle. */
+.vb-bot--happy .vb-bot__eyes {
+  opacity: 0;
+}
+.vb-bot--happy .vb-bot__smile {
+  opacity: 1;
+}
+.vb-bot--happy {
+  animation: vb-bot-nod 0.5s var(--vb-ease-out) 1;
+}
+
+@keyframes vb-bot-breathe {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-0.6px);
+  }
+}
+
+/* 96–98% of a 7s cycle: open for just under seven seconds, shut for ~140ms.
+   The second, shallower close at 40% is what stops it reading as a metronome —
+   people blink in uneven pairs, not on a fixed beat. */
+@keyframes vb-bot-blink {
+  0%,
+  38%,
+  42%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  39.5%,
+  40.5% {
+    transform: scaleY(0.45);
+  }
+  96.5%,
+  97.5% {
+    transform: scaleY(0.12);
+  }
+}
+
+/* Resting glance. Deliberately asymmetric — a there-and-back would read as a
+   pendulum, so it holds left, returns, then holds right for longer. */
+@keyframes vb-bot-glance {
+  0%,
+  18% {
+    transform: translateX(0);
+  }
+  26%,
+  38% {
+    transform: translateX(-0.9px);
+  }
+  48%,
+  62% {
+    transform: translateX(0);
+  }
+  70%,
+  88% {
+    transform: translateX(0.9px);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+@keyframes vb-bot-wake {
+  0% {
+    transform: translateY(0) scale(1);
+  }
+  40% {
+    transform: translateY(-2.5px) scale(1.04);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes vb-bot-dot {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-1.2px);
+  }
+}
+
+@keyframes vb-bot-pulse {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.86);
+  }
+}
+
+@keyframes vb-bot-ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.94);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.06);
+  }
+}
+
+@keyframes vb-bot-wave {
+  0%,
+  100% {
+    transform: scaleY(0.5);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes vb-bot-nod {
+  0% {
+    transform: translateY(-1.5px);
+  }
+  60% {
+    transform: translateY(1px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+
+/* One switch for the whole personality. Expressions still change — which
+   eye set is visible is information, not motion — but nothing moves. */
+@media (prefers-reduced-motion: reduce) {
+  .vb-bot,
+  .vb-bot * {
+    animation: none !important;
+    transform: none !important;
+  }
+}

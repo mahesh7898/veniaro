@@ -46,3 +46,49 @@ export const FOOTER_NAV: { title: string; items: NavItem[] }[] = [
     ],
   },
 ];
+
+/* ---------------------------------------------------------------------------
+   V2 navigation — real routes, not hash anchors.
+
+   Kept separate from PRIMARY_NAV/FOOTER_NAV above so the legacy single-page
+   site keeps its anchor links while V2 routes ship. The legacy exports are
+   deleted with the legacy route group.
+   --------------------------------------------------------------------------- */
+
+export const SITE_NAV: NavItem[] = [
+  { label: "Websites", href: "/websites" },
+  { label: "Applications", href: "/applications" },
+  { label: "AI Automation", href: "/ai-automation" },
+];
+
+export const SITE_CTA: NavItem = { label: "Start a Project", href: "/contact" };
+
+export const SITE_FOOTER_NAV: { title: string; items: NavItem[] }[] = [
+  {
+    title: "What we build",
+    items: [
+      { label: "Websites", href: "/websites" },
+      { label: "Applications", href: "/applications" },
+      { label: "AI Automation", href: "/ai-automation" },
+    ],
+  },
+  {
+    title: "AI systems",
+    items: [
+      { label: "AI WhatsApp Agent", href: "/ai-automation#whatsapp-agent" },
+      { label: "AI Voice Agents", href: "/ai-automation#voice-agents" },
+      { label: "Workflow Automation", href: "/ai-automation#workflow-automation" },
+      { label: "Lead Scraper", href: "/ai-automation#lead-scraper" },
+      { label: "AI Marketing", href: "/ai-automation#ai-marketing" },
+      { label: "AI Image Generation", href: "/ai-automation#image-generation" },
+    ],
+  },
+  {
+    title: "Company",
+    items: [
+      { label: "How we work", href: "/#how-we-work" },
+      { label: "FAQ", href: "/#faq" },
+      { label: "Contact", href: "/contact" },
+    ],
+  },
+];

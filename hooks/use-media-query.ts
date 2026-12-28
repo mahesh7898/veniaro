@@ -1,20 +1,35 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useSyncExternalStore } from "react";
 
-/** SSR-safe media query hook. Returns false during SSR/first paint. */
+/**
+ * SSR-safe media query hook.
+ *
+ * `useSyncExternalStore` rather than `useState` + `useEffect`: with the effect
+ * version the first *client* render also returned `false`, one commit behind the
+ * truth, so anything gated on a query mounted in the wrong mode and then
+ * switched. That was harmless for cosmetic gates and not harmless for
+ * `prefers-reduced-motion` — a reduced-motion user got the animated tree for a
+ * frame, and any component that swapped element type on the flip remounted its
+ * whole subtree. Here the server snapshot is `false` (there is no viewport to
+ * measure), and the client's very first render already reads `matchMedia`.
+ */
 export function useMediaQuery(query: string): boolean {
-  const [matches, setMatches] = useState(false);
+  const subscribe = useCallback(
+    (onStoreChange: () => void) => {
+      const mql = window.matchMedia(query);
+      mql.addEventListener("change", onStoreChange);
+      return () => mql.removeEventListener("change", onStoreChange);
+    },
+    [query],
+  );
 
-  useEffect(() => {
-    const mql = window.matchMedia(query);
-    const onChange = () => setMatches(mql.matches);
-    onChange();
-    mql.addEventListener("change", onChange);
-    return () => mql.removeEventListener("change", onChange);
-  }, [query]);
-
-  return matches;
+  return useSyncExternalStore(
+    subscribe,
+    () => window.matchMedia(query).matches,
+    // Server snapshot. Also used for the hydration render, so markup matches.
+    () => false,
+  );
 }
 
 export const usePrefersReducedMotion = () =>

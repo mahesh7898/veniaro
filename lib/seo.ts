@@ -14,7 +14,7 @@ const OG_IMAGE = {
   url: "/opengraph-image",
   width: 1200,
   height: 630,
-  alt: "Veniaro — AI systems that automate your business operations",
+  alt: "Veniaro — websites, applications and AI systems",
 } as const;
 
 /**
@@ -146,11 +146,10 @@ export function websiteJsonLd() {
     description: SITE.description,
     inLanguage: "en-IN",
     publisher: { "@id": SITE.schemaId },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: `${SITE.url}/#contact?q={search_term_string}`,
-      "query-input": "required name=search_term_string",
-    },
+    // No `potentialAction`/SearchAction: the site has no search endpoint. It
+    // previously declared one pointing at `${SITE.url}/#contact?q=…`, which was
+    // both a contact anchor rather than a search, and an anchor that stopped
+    // existing when the V2 homepage replaced the single-page site.
   };
 }
 
@@ -166,7 +165,6 @@ export function localBusinessJsonLd() {
     image: new URL(SITE.logo, SITE.url).toString(),
     telephone: SITE.phone,
     email: SITE.email,
-    priceRange: "$$",
     address: {
       "@type": "PostalAddress",
       addressCountry: SITE.address.country,
@@ -175,21 +173,36 @@ export function localBusinessJsonLd() {
     },
     parentOrganization: { "@id": SITE.schemaId },
     sameAs: Object.values(SITE.social),
-    openingHoursSpecification: {
-      "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-      opens: "00:00",
-      closes: "23:59",
-    },
+    // No `priceRange` and no `openingHoursSpecification`. The first said "$$",
+    // which is an invented price signal and contradicts what every route says
+    // about pricing ("quoted per project once the scope is clear"). The second
+    // declared 00:00–23:59 on all seven days, i.e. a round-the-clock staffing
+    // claim nothing on the site supports. Both are optional properties; an
+    // absent property costs nothing, a false one is fabricated credibility.
   };
 }
 
-/** WebPage schema — links the current page into the Organization graph. */
+/**
+ * WebPage schema — links the current page into the Organization graph.
+ *
+ * `topics` becomes `about`. It defaults to the whole brand keyword set, but
+ * every route should pass its own list: an answer engine reading four pages
+ * that each claim to be about all fifteen Veniaro keywords learns nothing
+ * about which page answers which question, and `about` is one of the few
+ * places we can say "this page is the one about voice agents" in a form a
+ * machine reads literally. Keep each list short and true to the page.
+ */
 export function webpageJsonLd({
   path = "/",
   title = SITE.defaultTitle,
   description = SITE.description,
-}: { path?: string; title?: string; description?: string } = {}) {
+  topics = SITE.keywords,
+}: {
+  path?: string;
+  title?: string;
+  description?: string;
+  topics?: readonly string[];
+} = {}) {
   const url = new URL(path, SITE.url).toString();
   return {
     "@context": "https://schema.org",
@@ -200,51 +213,63 @@ export function webpageJsonLd({
     description,
     inLanguage: "en-IN",
     isPartOf: { "@id": `${SITE.url}/#website` },
-    about: SITE.keywords.map((kw) => ({ "@type": "Thing", name: kw })),
+    // Omitted entirely when a page passes no topics — an empty `about` array is
+    // noise a validator has to step over rather than a signal.
+    ...(topics.length
+      ? { about: topics.map((topic) => ({ "@type": "Thing", name: topic })) }
+      : {}),
     publisher: { "@id": SITE.schemaId },
   };
 }
 
 /**
- * Six flagship Veniaro services — rendered as Service nodes with provider
- * linkage to the Organization. Used by `servicesCatalogJsonLd`.
+ * ContactPage — the same WebPage node, typed so a crawler knows this is where
+ * you get in touch rather than another marketing page. Kept separate instead of
+ * adding a `type` argument to `webpageJsonLd` so the common case stays a
+ * one-liner.
+ */
+export function contactPageJsonLd({
+  path,
+  title,
+  description,
+}: {
+  path: string;
+  title: string;
+  description: string;
+}) {
+  return { ...webpageJsonLd({ path, title, description, topics: [] }), "@type": "ContactPage" };
+}
+
+/**
+ * The three capabilities, as Service nodes with provider linkage to the
+ * Organization. Used by `servicesCatalogJsonLd`, which `app/layout.tsx` emits
+ * on every route.
+ *
+ * Rewritten during the homepage swap. It previously listed six services whose
+ * URLs were homepage fragments (`/#whatsapp`, `/#voice`, …) — valid while the
+ * site was one long page, dead the moment `/` became the V2 homepage. Each
+ * entry now resolves to a real route, and the six AI systems live in the
+ * OfferCatalog of the `/ai-automation` Service node instead of being promoted
+ * to top-level services of their own.
  */
 export const SERVICE_CATALOG: Array<{ name: string; description: string; url: string }> = [
   {
     name: "Website Development",
     description:
-      "Premium business, ecommerce, and SaaS websites built for speed, accessibility, and conversion, with SEO, AEO, and GEO baked in.",
-    url: `${SITE.url}/#websites`,
+      "Business, ecommerce and landing-page websites built for speed, clarity and findability, with SEO, AEO and GEO handled as part of the build.",
+    url: `${SITE.url}/websites`,
   },
   {
-    name: "AI WhatsApp Automation",
+    name: "Application Development",
     description:
-      "Conversational AI agents that reply on WhatsApp 24/7, qualify leads, book appointments, and hand off to humans when needed.",
-    url: `${SITE.url}/#whatsapp`,
+      "Internal tools, customer portals, dashboards and integrations, shaped around how the business already works rather than around a product's assumptions.",
+    url: `${SITE.url}/applications`,
   },
   {
-    name: "AI Voice Calling",
+    name: "AI Automation",
     description:
-      "Human-like voice agents powered by AI Receptionist Voice that handle inbound and outbound calls for sales, support, and bookings.",
-    url: `${SITE.url}/#voice`,
-  },
-  {
-    name: "AI Business Automation",
-    description:
-      "Workflow automation across CRM, calendars, sheets, and payments, triggered by real events and executed against the systems you already run.",
-    url: `${SITE.url}/#automation`,
-  },
-  {
-    name: "AI Marketing",
-    description:
-      "AI-powered content, UGC ads, and paid campaigns produced, scheduled, and optimised end to end for compounding growth.",
-    url: `${SITE.url}/#marketing`,
-  },
-  {
-    name: "AI Image Generation",
-    description:
-      "Virtual try-on, model generation, and studio-quality product imagery from a single photo and a product shot.",
-    url: `${SITE.url}/#images`,
+      "AI agents and automated workflows — WhatsApp and voice agents, business process automation, lead pipelines and AI content — wired into the systems a business already runs.",
+    url: `${SITE.url}/ai-automation`,
   },
 ];
 
@@ -265,7 +290,7 @@ export function servicesCatalogJsonLd() {
   };
 }
 
-/** Per-service Service schema. Currently the home page only embeds the list. */
+/** Per-service Service schema. Superseded by `servicePageJsonLd` — see below. */
 export function serviceJsonLd(name: string) {
   const svc = SERVICE_CATALOG.find((s) => s.name === name);
   if (!svc) return null;
@@ -282,6 +307,81 @@ export function serviceJsonLd(name: string) {
       "@type": "ServiceChannel",
       serviceUrl: svc.url,
     },
+  };
+}
+
+/**
+ * Service node for a V2 capability route (/websites, /applications,
+ * /ai-automation).
+ *
+ * Distinct from `serviceJsonLd`, which derives everything from the
+ * `SERVICE_CATALOG` entry of the same name and so cannot carry a page's own
+ * description, offerings or `@id`. This one takes the route's real copy, which
+ * means the Service entity and the page a visitor lands on say the same thing.
+ * `offerings` becomes an OfferCatalog — the list of things we build inside that
+ * discipline — which is what answer engines quote when asked "what kind of X
+ * does Veniaro build".
+ *
+ * `serviceJsonLd` now has no callers and goes with the legacy teardown.
+ */
+export function servicePageJsonLd({
+  name,
+  description,
+  path,
+  serviceType,
+  offerings = [],
+}: {
+  name: string;
+  description: string;
+  path: string;
+  serviceType?: string;
+  offerings?: readonly string[];
+}) {
+  const url = new URL(path, SITE.url).toString();
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${url}#service`,
+    name,
+    serviceType: serviceType ?? name,
+    description,
+    url,
+    provider: { "@id": SITE.schemaId },
+    areaServed: "Worldwide",
+    availableChannel: { "@type": "ServiceChannel", serviceUrl: url },
+    ...(offerings.length
+      ? {
+          hasOfferCatalog: {
+            "@type": "OfferCatalog",
+            name,
+            itemListElement: offerings.map((item) => ({
+              "@type": "Offer",
+              itemOffered: { "@type": "Service", name: item },
+            })),
+          },
+        }
+      : {}),
+  };
+}
+
+/**
+ * FAQPage from whatever entries the page's <Faq> renders, so the markup and
+ * the schema can never drift apart. `lib/faq-jsonld.ts` is the legacy
+ * equivalent and is hardwired to the old homepage FAQ set.
+ */
+export function faqPageJsonLd(
+  items: ReadonlyArray<{ question: string; answer: string }>,
+  path?: string,
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    ...(path ? { "@id": `${new URL(path, SITE.url).toString()}#faq` } : {}),
+    mainEntity: items.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: { "@type": "Answer", text: f.answer },
+    })),
   };
 }
 
