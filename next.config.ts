@@ -28,12 +28,9 @@ const csp = [
   "default-src 'self'",
   // See caveat 1. `'unsafe-eval'` is dev-only (webpack/Turbopack HMR).
   `script-src 'self' 'unsafe-inline' ${TURNSTILE}${isDev ? " 'unsafe-eval'" : ""}`,
-  // Tailwind ships as a stylesheet, but next/font injects a <style> block and
-  // framer-motion writes inline styles, so inline styles cannot be dropped.
-  // api.fontshare.com is the legacy dark route's General Sans stylesheet — it
-  // goes away with app/(legacy)/, and so does this entry.
-  "style-src 'self' 'unsafe-inline' https://api.fontshare.com",
-  "font-src 'self' data: https://cdn.fontshare.com https://api.fontshare.com",
+  // Tailwind ships a stylesheet and framer-motion writes inline styles.
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
   // `data:` covers next/image blur placeholders; `blob:` covers object URLs.
   "img-src 'self' data: blob:",
   "media-src 'self'",

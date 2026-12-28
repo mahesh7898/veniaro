@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/providers/app-providers";
 import {
@@ -9,22 +8,6 @@ import {
   servicesCatalogJsonLd,
   websiteJsonLd,
 } from "@/lib/seo";
-
-// Inter carries body + UI. Variable weight for tight editorial control.
-const inter = Inter({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-// Geist Mono for technical metadata, eyebrows, and code.
-const geistMono = Geist_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-geist-mono",
-  display: "swap",
-});
 
 export const metadata: Metadata = buildMetadata();
 
@@ -42,7 +25,6 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${geistMono.variable}`}
       suppressHydrationWarning
     >
       <head>

@@ -1,5 +1,4 @@
 import type { Viewport } from "next";
-import { Archivo } from "next/font/google";
 import { SiteFooter } from "@/components/v2/site-footer";
 import { SiteHeader } from "@/components/v2/site-header";
 import { VeniaroAi } from "@/components/v2/veniaro-ai";
@@ -7,20 +6,12 @@ import { VeniaroAi } from "@/components/v2/veniaro-ai";
 /**
  * V2 chrome — the neo-brutalist "Paper & Press" system.
  *
- * Archivo is loaded here rather than in the root layout so the legacy dark
- * page never pays for a font it does not use. The wrapper carries three
- * things and nothing else: the font variable, the `.vb-root` scope (which
- * defeats the legacy global border/heading colours), and a `min-h-dvh` paper
- * fill. `body` is paper too since the homepage swap, so a short page and an
- * overscroll bounce both show paper rather than the old near-black.
+ * Local system font fallbacks are defined in the shared CSS variables.
+ * The wrapper carries the `.vb-root` scope (which defeats the legacy global
+ * border/heading colours) and a `min-h-dvh` paper fill. `body` is paper too
+ * since the homepage swap, so a short page and an overscroll bounce both show
+ * paper rather than the old near-black.
  */
-const archivo = Archivo({
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-archivo",
-  display: "swap",
-});
-
 export const viewport: Viewport = {
   themeColor: "#f5f3ee",
   colorScheme: "light",
@@ -31,7 +22,7 @@ export default function SiteLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <div
-      className={`${archivo.variable} vb-root flex min-h-dvh flex-col bg-vb-paper`}
+      className="vb-root flex min-h-dvh flex-col bg-vb-paper"
     >
       {/* Twin of the `@media (scripting: none)` rule in styles/brutal.css.
           Scroll reveals ship at `opacity: 0` because framer-motion writes

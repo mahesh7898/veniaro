@@ -20,12 +20,9 @@ import { ScrollProgress } from "@/components/motion/scroll-progress";
  * The dark canvas is painted by the wrapper below rather than by `body`: since
  * the homepage swap, `body` is paper because `/` is a V2 route.
  *
- * General Sans is requested here rather than in the root layout because
- * `--vn-font-display` is the only thing that uses it, and `--vn-*` is the dark
- * system. In the root `<head>` it was a render-blocking cross-origin stylesheet
- * on every V2 page, for a face those pages never render — Archivo comes from
- * `next/font` in app/(site)/layout.tsx and is self-hosted. React hoists the tag
- * to `<head>` from here. It goes away entirely with this route group.
+ * General Sans is a preferred face in the dark route's font stack. The
+ * implementation uses local/system fallbacks rather than build-time font
+ * downloads, so route rendering stays independent of external font services.
  */
 export const viewport: Viewport = {
   themeColor: "#0b0b0f",

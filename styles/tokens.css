@@ -91,7 +91,9 @@
 
   /* ---- Typography families ----
      Display: General Sans (loaded via Fontshare in layout <head>)
-     Text/UI: Inter (next/font). Mono: Geist Mono for technical metadata. */
+     Text/UI: local system families. Mono: local system mono for technical metadata. */
+  --font-inter: "Segoe UI", Helvetica, Arial, sans-serif;
+  --font-geist-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
   --vn-font-display: "General Sans", var(--font-inter), system-ui, sans-serif;
   --vn-font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
   --vn-font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;

@@ -18,9 +18,8 @@ import { SITE_CTA } from "@/constants/nav";
  * duplicating the layout's structure in a file that must keep working when
  * something else has already gone wrong.
  *
- * Archivo is loaded by `app/(site)/layout.tsx` and so is unavailable here;
- * `--vb-font-display` falls back to Inter. That is on purpose — an error page
- * should not be the thing that requests a webfont.
+ * The route uses the local system font fallbacks from the shared CSS variables.
+ * That keeps error pages independent of external font services.
  */
 export const metadata: Metadata = {
   title: "Page not found | Veniaro",
