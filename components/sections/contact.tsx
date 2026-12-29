@@ -29,6 +29,10 @@ export function Contact() {
     <Section id="contact" eyebrow={CONTACT_SECTION.eyebrow} title={CONTACT_SECTION.title}>
       <div className="grid gap-12 lg:grid-cols-2">
         <Reveal variant="slide-right" className="flex flex-col gap-8">
+          <p className="max-w-md text-lg text-muted">
+            Tell us what you want to build, who it’s for and when you’d like to launch.
+            We’ll reply within one business day.
+          </p>
           {DETAILS.map(({ icon: Icon, label, value, href, external }) => (
             <div key={label} className="flex items-start gap-4">
               <span

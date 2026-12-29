@@ -51,7 +51,7 @@ export function Section({
   return (
     <section
       id={id}
-      className={cn("py-[var(--vn-section-y)] scroll-mt-28", className)}
+      className={cn("py-[var(--vn-section-y)] scroll-mt-16", className)}
     >
       <Container>
         {(eyebrow || title) && (

@@ -66,7 +66,7 @@ export function WhatsappChat() {
           </div>
 
           {/* messages */}
-          <div className="flex h-[360px] flex-col gap-2 overflow-hidden px-3 py-4">
+          <div className="flex h-[430px] flex-col gap-2 overflow-y-auto px-3 py-4">
             {shown.map((msg, idx) => {
               const bot = msg.from === "bot";
               return (
@@ -134,7 +134,7 @@ export function WhatsappChat() {
 
           {/* input bar */}
           <div className="flex items-center gap-2 border-t border-border bg-surface-2 px-3 py-2.5">
-            <span className="flex-1 rounded-full border border-border bg-background px-3 py-1.5 text-[0.7rem] text-faint">
+            <span className="flex-1 rounded-full border border-border bg-background px-3 py-1.5 text-[0.7rem] text-muted">
               Message
             </span>
             <span className="grid size-7 place-items-center rounded-full bg-[image:var(--vn-grad-brand)]">

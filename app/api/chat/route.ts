@@ -1,218 +1,167 @@
-import { NextResponse } from "next/server";
-import {
-  chatRequestSchema,
-  normaliseAgentReply,
-  trimHistory,
-} from "@/lib/chat";
-import { clientIp, createRateLimiter, envInt, isForeignOrigin } from "@/lib/rate-limit";
+import { isIP } from "node:net";
+import { knowledge, systemPrompt } from "@/lib/assistant/knowledge";
+import { receiptSchema, replySchema, requestSchema } from "@/lib/assistant/schema";
+import type { ChatReply } from "@/lib/assistant/types";
 
 export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
 
-/**
- * Veniaro AI endpoint.
- *
- * A thin, validated proxy in front of the agent backend (an n8n workflow
- * today). The browser never learns the webhook URL, never holds the shared
- * secret, and never sends a field this route does not explicitly forward —
- * which matters more than usual here, because everything forwarded ends up
- * inside a prompt.
- *
- * Required env:
- *   - N8N_CHAT_WEBHOOK_URL     Production webhook URL of the chat workflow.
- *
- * Optional:
- *   - N8N_CHAT_WEBHOOK_TOKEN   Shared secret; sent as `Authorization: Bearer …`
- *                              and as `X-Veniaro-Token`. Set the matching check
- *                              in n8n so the webhook is not world-callable.
- *   - CHAT_TIMEOUT_MS                  (default 25000)
- *   - CHAT_RATE_LIMIT_MAX              (default 20 messages per window per IP)
- *   - CHAT_RATE_LIMIT_WINDOW_MIN       (default 10)
- *
- * NOT implemented, on purpose, and worth knowing before this goes live:
- * there is no bot challenge on the first message. Rate limiting below is
- * per-IP and per-process, so a serverless deploy with many instances weakens
- * it proportionally. If the agent's inference is billed per call, gate the
- * first message with Turnstile (the key pair already exists for the contact
- * form) or move the counter to Redis.
- */
+function configuration() {
+  const dev = process.env.NODE_ENV === "development";
+  if (dev && process.env.N8N_CHAT_MOCK === "true") return { mode: "mock" } as const;
 
-// ---------------------------------------------------------------------------
-// Rate limiter — see lib/rate-limit.ts. Own counters and own budget: a real
-// conversation is many requests, a contact form is one, so sharing a counter
-// would let a chat session lock the visitor out of the enquiry form.
-// ---------------------------------------------------------------------------
-const limiter = createRateLimiter({
-  label: "chat",
-  max: envInt("CHAT_RATE_LIMIT_MAX", 20),
-  windowMs: envInt("CHAT_RATE_LIMIT_WINDOW_MIN", 10) * 60_000,
-});
-const RL_MAX = limiter.max;
+  const secret = process.env.N8N_WEBHOOK_SECRET?.trim();
+  const rawUrl = process.env.N8N_CHAT_WEBHOOK_URL?.trim();
+  if (secret && rawUrl && URL.canParse(rawUrl)) {
+    const url = new URL(rawUrl);
+    const local = dev && url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if ((url.protocol === "https:" || local) && !url.username && !url.password && !url.hash) {
+      return { mode: "configured", url, secret } as const;
+    }
+  }
+  return { mode: "unavailable" } as const;
+}
 
-// ---------------------------------------------------------------------------
-// Handlers
-// ---------------------------------------------------------------------------
+function json(data: unknown, status = 200, headers: Record<string, string> = {}) {
+  return Response.json(data, { status, headers: { "Cache-Control": "no-store", ...headers } });
+}
 
-/** Explicit 405 so uptime monitors get a clear answer rather than a 404. */
 export function GET() {
-  return new Response("Method Not Allowed", {
-    status: 405,
-    headers: { Allow: "POST" },
-  });
+  return json({ mode: configuration().mode });
+}
+
+// Bounded per-process buckets. Only accept the client IP from a trusted ingress.
+const buckets = new Map<string, { count: number; until: number }>();
+
+function limit(request: Request, lead = false) {
+  const forwarded = process.env.VERCEL === "1" || process.env.CHAT_TRUST_PROXY === "true";
+  const ip = forwarded ? request.headers.get("x-forwarded-for")?.split(",")[0].trim() : undefined;
+  const key = (lead ? "lead:" : "all:") + (ip && isIP(ip) ? ip : "shared");
+  const now = Date.now();
+  let bucket = buckets.get(key);
+  if (!bucket || bucket.until <= now) {
+    if (buckets.size >= 10_000) {
+      for (const [id, value] of buckets) if (value.until <= now) buckets.delete(id);
+      if (buckets.size >= 10_000) return json({ error: "Please try again later." }, 429);
+    }
+    bucket = { count: 0, until: now + (lead ? 600_000 : 60_000) };
+    buckets.set(key, bucket);
+  }
+  if (++bucket.count > (lead ? 5 : 20)) {
+    return json({ error: "Too many requests. Please try again later." }, 429, {
+      "Retry-After": String(Math.ceil((bucket.until - now) / 1000)),
+    });
+  }
+}
+
+// Bound the bytes actually read, including chunked requests and compressed responses.
+async function readJson(source: Request | Response): Promise<unknown> {
+  const reader = source.body?.getReader();
+  if (!reader) return null;
+  const decoder = new TextDecoder("utf-8", { fatal: true });
+  let size = 0;
+  let text = "";
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 32_768) throw new RangeError();
+      text += decoder.decode(value, { stream: true });
+    }
+    return JSON.parse(text + decoder.decode());
+  } finally {
+    void reader.cancel().catch(() => {});
+  }
+}
+
+// Keep obvious contact details out of the model, including prior chat turns.
+function redact(text: string) {
+  return text.replace(/[^\s@]+@[^\s@]+/g, "[email]").replace(/\+?\d[\d ().-]{5,28}\d/g, "[phone]");
+}
+
+function demo(message: string): ChatReply {
+  const match = knowledge.services.find(({ id, name }) =>
+    message.toLowerCase().includes(name.split(" ")[0].toLowerCase()) || message.toLowerCase().includes(id),
+  );
+  return {
+    message: match
+      ? `${match.description} What should your customers be able to do first?`
+      : "Veniaro builds websites, mobile apps and AI automations. Which would you like to explore?",
+    recommendedServices: match ? [match.id] : ["websites", "apps", "automation"],
+    actions: ["quote", "team"],
+    robotState: "speaking",
+  };
 }
 
 export async function POST(request: Request) {
-  // Read env per request so a rotated webhook needs no redeploy.
-  const webhookUrl = process.env.N8N_CHAT_WEBHOOK_URL;
-  const webhookToken = process.env.N8N_CHAT_WEBHOOK_TOKEN;
-
-  if (!webhookUrl) {
-    // 503 with a plain-language reason: the UI shows a human fallback for this
-    // case rather than pretending the assistant is thinking.
-    return NextResponse.json(
-      { error: "Veniaro AI is not connected yet.", code: "not_configured" },
-      { status: 503 },
-    );
+  const site = request.headers.get("sec-fetch-site");
+  if (site && site !== "same-origin") return json({ error: "Use the Veniaro site to chat." }, 403);
+  if (request.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !== "application/json") {
+    return json({ error: "Please send JSON." }, 415);
   }
 
-  if (isForeignOrigin(request)) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
-
-  const ip = clientIp(request);
-  const rl = limiter.check(ip);
-  if (!rl.allowed) {
-    return NextResponse.json(
-      {
-        error: `Too many messages. Try again in ${Math.max(
-          1,
-          Math.ceil(rl.retryAfterSec / 60),
-        )} min.`,
-        code: "rate_limited",
-      },
-      {
-        status: 429,
-        headers: {
-          "Retry-After": String(rl.retryAfterSec),
-          "X-RateLimit-Limit": String(RL_MAX),
-          "X-RateLimit-Remaining": "0",
-        },
-      },
-    );
-  }
-
+  const limited = limit(request);
+  if (limited) return limited;
   let body: unknown;
   try {
-    body = await request.json();
-  } catch {
-    return NextResponse.json({ error: "Invalid JSON" }, { status: 400 });
+    body = await readJson(request);
+  } catch (error) {
+    return json({ error: "Invalid request body." }, error instanceof RangeError ? 413 : 400);
+  }
+  const parsed = requestSchema.safeParse(body);
+  if (!parsed.success) return json({ error: "Check your message or project details." }, 422);
+  const input = parsed.data;
+  if (input.kind === "lead") {
+    const leadLimit = limit(request, true);
+    if (leadLimit) return leadLimit;
   }
 
-  const parsed = chatRequestSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json(
-      {
-        error: parsed.error.issues[0]?.message ?? "Validation failed",
-        code: "invalid_request",
-      },
-      { status: 422 },
-    );
+  const config = configuration();
+  if (config.mode === "unavailable") return json({ error: "Chat is unavailable. Please contact the team." }, 503);
+  if (config.mode === "mock") {
+    return json(input.kind === "lead" ? { simulated: true } : demo(input.message));
   }
 
-  const { sessionId, message, history, path } = parsed.data;
-
-  // Exactly what the agent receives. Built field by field rather than spread
-  // from `parsed.data`, so adding a field to the schema can never silently
-  // start forwarding it.
-  const upstreamBody = {
-    sessionId,
-    message,
-    history: trimHistory(history),
-    context: {
-      path: path ?? null,
-      source: "website",
-      // Useful for triage in n8n, and cheap to send.
-      receivedAt: new Date().toISOString(),
-    },
+  const payload = input.kind === "lead" ? input : {
+    ...input,
+    message: redact(input.message),
+    context: input.context.map(({ role, content }) => ({ role, content: redact(content) })),
+    systemPrompt,
+    knowledge,
   };
-
-  const timeoutMs = envInt("CHAT_TIMEOUT_MS", 25_000);
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
-
+  const timeout = AbortSignal.timeout(15_000);
+  const failure = input.kind === "lead"
+    ? "We couldn’t confirm delivery. Retry or contact our team."
+    : "The assistant couldn’t reply. Please try again.";
   try {
-    const upstream = await fetch(webhookUrl, {
+    const upstream = await fetch(config.url, {
       method: "POST",
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.any([request.signal, timeout]),
       headers: {
         "Content-Type": "application/json",
-        ...(webhookToken
-          ? {
-              Authorization: `Bearer ${webhookToken}`,
-              "X-Veniaro-Token": webhookToken,
-            }
-          : {}),
+        Authorization: `Bearer ${config.secret}`,
+        ...(input.kind === "lead" ? { "Idempotency-Key": input.requestId } : {}),
       },
-      body: JSON.stringify(upstreamBody),
-      signal: controller.signal,
-      cache: "no-store",
+      body: JSON.stringify(payload),
     });
-
     if (!upstream.ok) {
-      // Log the status, return a generic message: upstream bodies can carry
-      // workflow internals we do not want on the client.
-      console.error(`[chat] upstream responded ${upstream.status}`);
-      return NextResponse.json(
-        { error: "Veniaro AI is unavailable right now.", code: "upstream_error" },
-        { status: 502 },
-      );
+      void upstream.body?.cancel().catch(() => {});
+      return json({ error: failure }, 502);
     }
-
-    // n8n can answer with JSON or with text/plain depending on how the
-    // Respond node is set up. Try JSON, fall back to the raw body.
-    const raw = await upstream.text();
-    let payload: unknown = raw;
-    try {
-      payload = JSON.parse(raw) as unknown;
-    } catch {
-      /* keep the string */
+    const data = await readJson(upstream);
+    if (input.kind === "lead") {
+      const receipt = receiptSchema.safeParse(data);
+      if (receipt.success && receipt.data.requestId === input.requestId) return json({ submitted: true });
+    } else {
+      const reply = replySchema.safeParse(data);
+      if (reply.success) return json(reply.data);
     }
-
-    const normalised = normaliseAgentReply(payload);
-    if (!normalised) {
-      // Covers both "no text at all" and "a 200 carrying an error envelope".
-      // Log the raw body — bounded — because this is the only place a workflow
-      // author can see why their reply was rejected. It is never forwarded.
-      console.error(
-        "[chat] upstream returned no usable reply:",
-        raw.slice(0, 500),
-      );
-      return NextResponse.json(
-        { error: "Veniaro AI did not answer.", code: "empty_reply" },
-        { status: 502 },
-      );
-    }
-
-    return NextResponse.json(normalised, {
-      headers: {
-        "Cache-Control": "no-store",
-        "X-RateLimit-Limit": String(RL_MAX),
-        "X-RateLimit-Remaining": String(rl.remaining),
-      },
-    });
-  } catch (err) {
-    const aborted = err instanceof Error && err.name === "AbortError";
-    if (aborted) {
-      console.error(`[chat] upstream timed out after ${timeoutMs}ms`);
-      return NextResponse.json(
-        { error: "That took too long. Try again.", code: "timeout" },
-        { status: 504 },
-      );
-    }
-    console.error("[chat] unexpected error:", err);
-    return NextResponse.json(
-      { error: "Veniaro AI is unavailable right now.", code: "unknown" },
-      { status: 500 },
-    );
-  } finally {
-    clearTimeout(timer);
+    return json({ error: failure }, 502);
+  } catch {
+    // Avoid logging the webhook URL, auth header, upstream content or visitor data.
+    return json({ error: failure }, timeout.aborted ? 504 : 502);
   }
 }

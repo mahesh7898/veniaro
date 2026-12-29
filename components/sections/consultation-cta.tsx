@@ -10,7 +10,7 @@ export function ConsultationCta() {
     <section className="py-[var(--vn-section-y)]">
       <Container>
         <Reveal variant="blur">
-          <div className="vn-gradient-ring relative overflow-hidden rounded-2xl border border-border bg-surface p-10 text-center md:p-16">
+          <div className="vn-gradient-ring relative overflow-hidden rounded-2xl border border-border bg-surface px-4 py-10 text-center md:p-16">
             <div
               aria-hidden
               className="vn-glow absolute inset-x-0 -top-10 mx-auto size-80 opacity-70"

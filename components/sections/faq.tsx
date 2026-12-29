@@ -11,7 +11,7 @@ import { FAQS, FAQ_SECTION } from "@/constants/content";
 
 export function Faq() {
   return (
-    <section id="faq" className="py-[var(--vn-section-y)] scroll-mt-28">
+    <section id="faq" className="py-[var(--vn-section-y)] scroll-mt-16">
       <Container className="max-w-3xl">
         <Reveal className="mb-[var(--vn-block)] flex flex-col items-center text-center">
           <Eyebrow plain className="mb-5">{FAQ_SECTION.eyebrow}</Eyebrow>

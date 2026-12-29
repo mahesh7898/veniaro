@@ -3,7 +3,7 @@ import { Reveal } from "@/components/motion/reveal";
 import { Stagger, StaggerItem } from "@/components/motion/stagger";
 import { CheckList } from "@/components/primitives/check-list";
 import { Button } from "@/components/ui/button";
-import { Magnetic } from "@/components/motion/magnetic";
+import { ServiceLink } from "@/components/forms/service-interest";
 import { WhatsappChat } from "@/components/sections/whatsapp-chat";
 import {
   WHATSAPP_FEATURES,
@@ -64,13 +64,7 @@ export function WhatsappAutomation() {
 
           {/* CTAs */}
           <div className="mt-9 flex flex-wrap items-center gap-5">
-            <Magnetic>
-              <Button asChild variant="primary" arrow size="lg">
-                <a href={WHATSAPP_SECTION.primaryCta.href}>
-                  {WHATSAPP_SECTION.primaryCta.label}
-                </a>
-              </Button>
-            </Magnetic>
+            <ServiceLink service="whatsapp">{WHATSAPP_SECTION.primaryCta}</ServiceLink>
             <Button asChild variant="ghost" arrow>
               <a href={WHATSAPP_SECTION.secondaryCta.href}>
                 {WHATSAPP_SECTION.secondaryCta.label}

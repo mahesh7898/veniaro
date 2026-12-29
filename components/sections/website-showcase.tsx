@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { AnimatePresence, m } from "framer-motion";
+import { useEffect, useState, useRef } from "react";
+import { AnimatePresence, m, useInView } from "framer-motion";
 import { Lock } from "lucide-react";
 import { Tilt } from "@/components/motion/tilt";
 import { EASE_VN } from "@/lib/motion";
@@ -22,18 +22,20 @@ const FEATURED = [
  * 3D tilt on fine pointers; static under reduced motion.
  */
 export function WebsiteShowcase() {
+  const ref = useRef<HTMLDivElement>(null);
+  const visible = useInView(ref);
   const reduce = usePrefersReducedMotion();
   const [i, setI] = useState(0);
   const active = FEATURED[i];
 
   useEffect(() => {
-    if (reduce) return;
+    if (reduce || !visible) return;
     const id = setInterval(() => setI((n) => (n + 1) % FEATURED.length), 2600);
     return () => clearInterval(id);
-  }, [reduce]);
+  }, [reduce, visible]);
 
   return (
-    <div className="relative [perspective:1400px]">
+    <div ref={ref} aria-hidden className="relative [perspective:1400px]">
       <div
         aria-hidden
         className="vn-glow absolute inset-x-8 top-10 bottom-6 opacity-70"
@@ -125,23 +127,6 @@ export function WebsiteShowcase() {
         </div>
       </Tilt>
 
-      {/* Floating stat card */}
-      <m.div
-        initial={reduce ? false : { opacity: 0, y: 12 }}
-        whileInView={{ opacity: 1, y: 0 }}
-        viewport={{ once: true }}
-        transition={{ duration: 0.5, ease: EASE_VN, delay: 0.3 }}
-        className="absolute -bottom-5 -right-3 z-20 flex items-center gap-2.5 rounded-xl border border-border bg-surface/90 px-3.5 py-2.5 shadow-[var(--vn-shadow-soft)] backdrop-blur-xl md:-right-6"
-      >
-        <span className="vn-grad-text font-display text-lg font-semibold">
-          98
-        </span>
-        <span className="font-mono text-[0.56rem] uppercase leading-tight tracking-[0.12em] text-muted">
-          Lighthouse
-          <br />
-          performance
-        </span>
-      </m.div>
     </div>
   );
 }

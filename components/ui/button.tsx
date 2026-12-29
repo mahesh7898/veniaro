@@ -5,7 +5,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 const buttonVariants = cva(
-  "group/btn inline-flex items-center justify-center gap-2 whitespace-nowrap font-sans text-[0.9rem] font-medium tracking-[-0.01em] transition-all duration-[var(--vn-dur-micro)] ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform focus-visible:outline-none active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
+  "group/btn inline-flex items-center justify-center gap-2 whitespace-nowrap font-sans text-[0.9rem] font-medium tracking-[-0.01em] transition-all duration-[var(--vn-dur-micro)] ease-[cubic-bezier(0.16,1,0.3,1)] focus-visible:ring-2 focus-visible:ring-violet-bright active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {

@@ -30,7 +30,7 @@ const AccordionTrigger = React.forwardRef<
     <AccordionPrimitive.Trigger
       ref={ref}
       className={cn(
-        "group flex flex-1 items-center justify-between gap-4 py-5 text-left font-sans text-[1rem] font-medium text-foreground transition-colors hover:text-heading focus-visible:outline-none",
+        "group flex flex-1 items-center justify-between gap-4 py-5 text-left font-sans text-[1rem] font-medium text-foreground transition-colors hover:text-heading focus-visible:ring-2 focus-visible:ring-violet-bright",
         className,
       )}
       data-cursor="hover"

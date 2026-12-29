@@ -14,7 +14,7 @@
   /* ---- Color: text ---- */
   --vn-text: #ffffff; /* headings + high-emphasis */
   --vn-text-soft: #c9c9d4; /* body copy */
-  --vn-muted: #9397a3; /* labels, meta */
+  --vn-muted: #a2a6b5; /* labels, meta */
   --vn-faint: #626673; /* captions / disabled */
 
   /* ---- Color: borders (all light-on-dark hairlines) ---- */
@@ -89,12 +89,8 @@
   --vn-glow-blue: 0 0 0 1px rgba(37, 99, 235, 0.22),
     0 30px 80px -30px rgba(37, 99, 235, 0.5);
 
-  /* ---- Typography families ----
-     Display: General Sans (loaded via Fontshare in layout <head>)
-     Text/UI: local system families. Mono: local system mono for technical metadata. */
-  --font-inter: "Segoe UI", Helvetica, Arial, sans-serif;
-  --font-geist-mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
-  --vn-font-display: "General Sans", var(--font-inter), system-ui, sans-serif;
+  /* Display and body share the locally served variable Inter font. */
+  --vn-font-display: var(--font-inter), system-ui, sans-serif;
   --vn-font-sans: var(--font-inter), system-ui, -apple-system, sans-serif;
   --vn-font-mono: var(--font-geist-mono), ui-monospace, "SFMono-Regular", monospace;
 
@@ -113,8 +109,8 @@
   --vn-dur-reveal: 720ms;
 
   /* ---- Layout & rhythm (more air) ---- */
-  --vn-container: 1200px;
+  --vn-container: 1360px;
   --vn-gutter: clamp(24px, 6vw, 80px);
-  --vn-section-y: clamp(76px, 10.4vw, 152px); /* between top-level sections — tightened */
-  --vn-block: clamp(38px, 4.4vw, 68px); /* eyebrow → content rhythm — tightened */
+  --vn-section-y: clamp(52px, 6vw, 86px); /* between top-level sections — tightened */
+  --vn-block: clamp(30px, 3.5vw, 48px); /* eyebrow → content rhythm — tightened */
 }

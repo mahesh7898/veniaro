@@ -1,6 +1,6 @@
 "use client";
 
-import { m } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 import { REVEAL_VARIANTS, viewportOnce, type RevealVariant } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -32,11 +32,13 @@ export function Reveal({
   once = true,
 }: RevealProps) {
   const MotionTag = m[as];
+  const reduce = useReducedMotion();
   return (
     <MotionTag
+      data-reveal=""
       className={cn(className)}
       variants={REVEAL_VARIANTS[variant]}
-      initial="hidden"
+      initial={reduce ? false : "hidden"}
       whileInView="visible"
       viewport={once ? viewportOnce : { margin: "-10% 0px -10% 0px" }}
       transition={{ delay }}

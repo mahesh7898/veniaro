@@ -1,6 +1,6 @@
 "use client";
 
-import { m } from "framer-motion";
+import { m, useReducedMotion } from "framer-motion";
 import type { ReactNode } from "react";
 import { staggerChild, staggerParent, viewportOnce } from "@/lib/motion";
 import { cn } from "@/lib/utils";
@@ -13,11 +13,13 @@ export function Stagger({
   children: ReactNode;
   className?: string;
 }) {
+  const reduce = useReducedMotion();
   return (
     <m.div
+      data-stagger=""
       className={cn(className)}
       variants={staggerParent}
-      initial="hidden"
+      initial={reduce ? false : "hidden"}
       whileInView="visible"
       viewport={viewportOnce}
     >

@@ -1,0 +1,140 @@
+.robot, .avatar {
+  display: block;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  isolation: isolate;
+  pointer-events: none;
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 48%));
+}
+.robot::before {
+  content: "";
+  position: absolute;
+  inset: 87% 4% 0;
+  border-radius: 100%;
+  background: radial-gradient(ellipse, var(--vn-violet), transparent 70%);
+  opacity: .72;
+}
+.assembly, .head, .arm, .body, .eyes, .signal, .hands {
+  display: block;
+  position: absolute;
+  transition: transform .38s var(--vn-ease-spring);
+}
+.assembly { inset: 0; }
+.body {
+  width: 61%;
+  aspect-ratio: 262 / 197;
+  left: 16%;
+  bottom: 5%;
+  background: url(/assistant/body.webp) center / contain no-repeat;
+}
+.arm {
+  width: 30%;
+  aspect-ratio: 124 / 141;
+  left: 62%;
+  top: 33%;
+  transform-origin: 20% 82%;
+  transform: rotate(112deg);
+  background: url(/assistant/arm.webp) center / contain no-repeat;
+}
+.head {
+  left: 9%;
+  top: 2%;
+  width: 82%;
+  aspect-ratio: 332 / 240;
+  background: url(/assistant/head.webp) center / contain no-repeat;
+  transform-origin: 50% 82%;
+  transform: rotate(-5deg);
+}
+.avatar .head { width: 100%; left: 0; top: 13%; }
+.eyes {
+  inset: 44% 29% 31%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  filter: drop-shadow(0 0 3px #b358ff);
+}
+.eyes i, .signal i {
+  display: block;
+  width: 22%;
+  height: 100%;
+  background: #e7bdff;
+  border-radius: 999px;
+  box-shadow: 0 0 6px #a436fb, inset 0 0 2px white;
+}
+.signal {
+  inset: 73% 41% 20%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.signal i { aspect-ratio: 1; height: auto; }
+[data-robot="greeting"] .head { transform: rotate(-10deg) translateY(-3%); }
+[data-robot="greeting"] .arm, [data-robot="happy"] .arm { z-index: 1; transform: rotate(24deg) scale(1.08); }
+:is([data-robot="happy"],[data-robot="greeting"]) .eyes { inset-inline: 26%; }
+:is([data-robot="happy"],[data-robot="greeting"]) .eyes i {
+  width: 36%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 100%;
+  background: radial-gradient(circle, transparent 39%, #e7bdff 42% 69%, transparent 72%);
+  clip-path: inset(0 0 42%);
+  transform: translateY(20%);
+  box-shadow: none;
+}
+[data-robot="hover"] .head { transform: rotate(9deg); }
+[data-robot="hover"] .assembly { transform: translateY(-5%); }
+[data-robot="hover"] .eyes { transform: scale(1.07) translateY(-10%); }
+[data-robot="listening"] .head { transform: rotate(6deg) translateY(2%); }
+[data-robot="listening"] .eyes { transform: translateY(15%); }
+[data-robot="thinking"] .head { transform: rotate(-13deg); }
+[data-robot="thinking"] .eyes { transform: translate(8%,-18%) scaleY(.8); }
+[data-robot="speaking"] .arm { transform: rotate(60deg); }
+[data-robot="speaking"] .eyes { transform: scaleY(.85) translateY(-12%); }
+[data-robot="speaking"] .signal i { height: 140%; }
+[data-robot="working"] .eyes i, [data-robot="error"] .eyes i {
+  width: 33%;
+  height: 38%;
+  transform: rotate(22deg);
+}
+[data-robot="working"] .eyes i:last-child, [data-robot="error"] .eyes i:first-child { transform: rotate(-22deg); }
+[data-robot="error"] .head { transform: translateY(6%) rotate(-8deg); }
+[data-robot="peeking"] .assembly { transform: translateY(29%); }
+[data-robot="peeking"] .body, [data-robot="peeking"] .arm { visibility: hidden; }
+.hands { inset: 50% 12% auto; display: flex; justify-content: space-between; }
+.hands::before, .hands::after {
+  content: "";
+  width: 25%;
+  aspect-ratio: 1;
+  background: url(/assistant/arm.webp) right top / 205% auto no-repeat;
+  clip-path: ellipse(44% 46% at 49% 49%);
+}
+.hands::after { transform: scaleX(-1); }
+@media (prefers-reduced-motion: no-preference) {
+  .robot[data-robot="idle"] .assembly { animation: float 5.6s ease-in-out infinite; }
+  .robot[data-robot="idle"] .head { animation: glance 10s ease-in-out infinite; }
+  .robot[data-robot="idle"] .eyes { animation: blink 7.2s linear infinite; }
+  [data-robot="greeting"] .arm { animation: wave .58s ease-in-out 3; }
+  [data-robot="listening"] .eyes { animation: read 2.2s ease-in-out infinite; }
+  [data-robot="thinking"] .head { animation: ponder 2.4s ease-in-out infinite; }
+  .signal i { animation: dots 1.15s ease-in-out infinite; }
+  [data-robot="speaking"] .signal i { animation: voice .48s ease-in-out infinite alternate; }
+  .signal i:nth-child(2) { animation-delay: -.34s; }
+  .signal i:last-child { animation-delay: -.68s; }
+  [data-robot="happy"] .assembly { animation: hop .58s ease-out; }
+  :global([data-assistant-paused]) :is(.assembly,.arm,.head,.eyes,.signal i) {
+    animation-play-state: paused;
+  }
+}
+@keyframes float { 50% { transform: translateY(-3%); } }
+@keyframes glance { 50% { transform: rotate(2deg); } }
+@keyframes blink {
+  0%, 36%, 39%, 87%, 90%, 100% { transform: scaleY(1); }
+  37.5%, 88.5% { transform: scaleY(.07); }
+}
+@keyframes wave { 50% { transform: rotate(1deg) scale(1.08); } }
+@keyframes read { 50% { transform: translate(-9%, 9%); } }
+@keyframes ponder { 50% { transform: rotate(-6deg); } }
+@keyframes dots { 50% { opacity: .2; } }
+@keyframes voice { from { transform: scaleY(.45); } to { transform: scaleY(1.6); } }
+@keyframes hop { 45% { transform: translateY(-9%) rotate(4deg); } }

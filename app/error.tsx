@@ -1,26 +1,12 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect } from "react";
-import { Button } from "@/components/v2/button";
-import { Container } from "@/components/v2/layout-primitives";
-import { Heading, Lead, SectionLabel } from "@/components/v2/type";
-import { Wordmark } from "@/components/v2/wordmark";
-import { SITE } from "@/constants/site";
+import Link from "next/link";
+import { Container } from "@/components/primitives/container";
+import { Eyebrow } from "@/components/primitives/eyebrow";
+import { Button } from "@/components/ui/button";
 
-/**
- * Root error boundary, in V2 chrome. Must be a Client Component.
- *
- * Same reasoning as `app/not-found.tsx`: it renders outside both route groups,
- * so it carries its own `.vb-root` scope and minimal chrome rather than the
- * site layout. `reset()` re-renders the failed segment, which is worth trying
- * before a reload because a transient fetch failure is the common case.
- *
- * `error.digest` is shown when present. It is the only thing that ties what the
- * visitor saw to a server log line, so it is worth surfacing even though it
- * means nothing to them — and no other part of the error is exposed, since
- * message text can leak internals.
- */
+/** Route-segment error boundary. Must be a Client Component. */
 export default function Error({
   error,
   reset,
@@ -34,49 +20,34 @@ export default function Error({
   }, [error]);
 
   return (
-    <div className="vb-root flex min-h-dvh flex-col bg-vb-paper">
-      <header className="border-b-2 border-vb-ink">
-        <Container className="flex h-16 items-center md:h-[72px]">
-          <Wordmark />
-        </Container>
-      </header>
-
-      <main id="main" className="flex flex-1 items-center py-[var(--vb-block)]">
-        <Container>
-          <SectionLabel>Error</SectionLabel>
-          <Heading level="h1" as="h1" className="mt-5 max-w-[24ch]">
-            Something on our side failed.
-          </Heading>
-          <Lead className="mt-6 max-w-[52ch]">
-            This page did not finish rendering. Trying again often works, because
-            the usual cause is a request that timed out rather than anything
-            wrong with the page itself.
-          </Lead>
-
-          {error.digest ? (
-            <p className="vb-meta mt-8 inline-block border-2 border-vb-ink bg-vb-paper-2 px-4 py-3 uppercase tracking-[0.14em] text-vb-muted">
-              Reference {error.digest}
-            </p>
-          ) : null}
-
-          <div className="mt-10 flex flex-wrap items-center gap-4">
-            <Button size="lg" onClick={reset}>
-              Try again
-            </Button>
-            <Button asChild variant="quiet" size="lg">
-              <Link href="/">Back to home</Link>
-            </Button>
-          </div>
-
-          <p className="mt-10 max-w-[52ch] text-vb-small text-vb-body">
-            If it keeps happening, tell us what you were doing at{" "}
-            <a className="vb-link" href={`mailto:${SITE.email}`}>
-              {SITE.email}
-            </a>
-            {error.digest ? " and quote the reference above." : "."}
+    <section className="relative flex min-h-[70vh] items-center py-[var(--vn-section-y)]">
+      <div
+        aria-hidden
+        className="vn-glow absolute left-1/2 top-1/3 size-[32rem] -translate-x-1/2 opacity-60"
+      />
+      <Container className="relative text-center">
+        <Eyebrow plain className="text-violet-bright">
+          Something broke
+        </Eyebrow>
+        <h1 className="vn-h2 mt-4">An unexpected error occurred.</h1>
+        <p className="vn-lead mx-auto mt-5 max-w-md">
+          Our end hit a snag rendering this page. You can try again, or head back
+          home.
+        </p>
+        {error.digest && (
+          <p className="mt-4 font-mono text-[0.72rem] uppercase tracking-[0.14em] text-faint">
+            Ref: {error.digest}
           </p>
-        </Container>
-      </main>
-    </div>
+        )}
+        <div className="mt-9 flex flex-wrap justify-center gap-4">
+          <Button variant="primary" size="lg" onClick={reset}>
+            Try again
+          </Button>
+          <Button asChild variant="outline" size="lg">
+            <Link href="/">Back to home</Link>
+          </Button>
+        </div>
+      </Container>
+    </section>
   );
 }

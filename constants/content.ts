@@ -6,15 +6,12 @@ import type { AccentKey } from "@/constants/site";
    --------------------------------------------------------------------- */
 
 export const HERO = {
-  eyebrow: "AI Automation & Website Development Company",
-  // `keyword` renders as the brand gradient-text signature (violet → blue).
-  titleLead: "We build AI systems that automate your business",
-  keyword: "operations",
-  titleTail: "",
-  body:
-    "Veniaro builds AI products for websites, WhatsApp, voice calling, workflow automation, AI marketing, and image generation. They save time, grow revenue, and cut manual work.",
-  primaryCta: { label: "Book a consultation", href: "#contact" },
-  secondaryCta: { label: "See our products", href: "#products" },
+  eyebrow: "Digital product studio",
+  title: "Websites, apps",
+  highlight: "AI automation.",
+  body: "We build websites and mobile apps, then connect them to AI agents that make sales calls, qualify leads and support customers.",
+  primaryCta: { label: "Start a project", href: "#contact" },
+  secondaryCta: { label: "Explore services", href: "#products" },
 } as const;
 
 export const PROOF = {
@@ -311,19 +308,39 @@ export interface Faq {
 
 export const FAQ_SECTION = {
   eyebrow: "FAQ",
-  title: "Before you ask.",
+  title: "Frequently asked questions",
 } as const;
 
 export const FAQS: Faq[] = [
   {
-    question: "What does Veniaro actually do?",
+    question: "What does Veniaro do?",
     answer:
-      "We're an AI Automation & Website Development Company. We build and run AI products for your business, including websites, WhatsApp agents, voice callers, workflow automation, AI marketing, and product image generation, so repetitive work runs itself.",
+      "We design and develop websites and mobile apps. We also build WhatsApp and voice agents, automate business workflows and run marketing campaigns.",
+  },
+  {
+    question: "Can you build an app for both iOS and Android?",
+    answer:
+      "Yes. We start with a prototype of the most important task, such as booking a visit or placing an order. We then build and test the app on both platforms and help you submit it to the App Store and Google Play.",
+  },
+  {
+    question: "Should I start with a website or an app?",
+    answer:
+      "A website works well when people need to find you, compare options or make a first purchase. An app makes sense when customers come back often, need reminders or want to manage orders and bookings on the go.",
+  },
+  {
+    question: "How do you estimate a project?",
+    answer:
+      "Share who will use it, what they need to do and which tools you already use. We use that information to outline the first release and estimate the cost and timeline. A rough idea is enough to start.",
   },
   {
     question: "How fast can we go live?",
     answer:
-      "Most automations are live within a few weeks. We scope the workflow, connect your tools, and ship a working system you can measure, not a long roadmap.",
+      "Most automations go live within a few weeks. For websites and apps, timing depends on the number of screens, integrations and testing needs. Mobile releases also depend on store review.",
+  },
+  {
+    question: "Can an AI voice agent make outbound sales calls?",
+    answer:
+      "Yes. For example, when someone requests a quote on your website, your agent can call them, ask about their needs and book a demo. It can save the answers in your CRM or connect the buyer to a sales rep during the call.",
   },
   {
     question: "Will the AI sound robotic to my customers?",
@@ -513,16 +530,16 @@ export interface WhyPoint {
 
 export const WHY_SECTION = {
   eyebrow: "Why Veniaro",
-  title: "AI that runs your business, not another tool to manage.",
-  body: "We build, deploy, and operate the automation for you. One accountable team, production systems that plug into your stack, and support that keeps them running.",
+  title: "One team from design to launch.",
+  body: "We build your website or app, connect it to the tools you already use and support your team after launch.",
   cta: { label: "Book a consultation", href: "#contact" },
 } as const;
 
 export const WHY_POINTS: WhyPoint[] = [
-  { icon: "zap", title: "Live in weeks", body: "We ship working automation fast, with measurable results, not a six-month roadmap." },
+  { icon: "zap", title: "Live in weeks", body: "Start with a single workflow and measure how much time it saves." },
   { icon: "gauge", title: "Works 24/7", body: "Your AI answers, books, and follows up around the clock, with no shifts and no missed leads." },
   { icon: "languages", title: "Multilingual", body: "Serve customers in their language across chat, voice, and campaigns." },
-  { icon: "layers", title: "Integrates with your stack", body: "CRM, calendars, sheets, and payments, connected rather than siloed." },
+  { icon: "layers", title: "Integrates with your stack", body: "Keep your CRM, calendars, spreadsheets and payments in sync." },
   { icon: "shield", title: "Human-in-the-loop", body: "Guardrails and clean hand-off to your team the moment it matters." },
   { icon: "trending", title: "Built to scale", body: "From one workflow to your whole operation, on infrastructure that holds up." },
 ];
@@ -618,44 +635,13 @@ export const PRICING_CTA = {
   secondary: { label: "See the work", href: "#work" },
 } as const;
 
-/* =====================================================================
-   PHASE 3 — AI Automation Company: product sections.
-   Six flagship products, each with an interactive demonstration.
-   ===================================================================== */
-
-/* ---------------------------------------------------------------------
-   Product index (replaces the old logo proof strip)
-   --------------------------------------------------------------------- */
-export interface ProductNavItem {
-  name: string;
-  tag: string;
-  icon: string;
-  href: string;
-  accent: AccentKey;
-}
-
-export const PRODUCT_NAV_SECTION = {
-  eyebrow: "Six AI products, one company",
-} as const;
-
-export const PRODUCT_NAV: ProductNavItem[] = [
-  { name: "Website Development", tag: "Convert", icon: "globe", href: "#websites", accent: "violet" },
-  { name: "AI WhatsApp Automation", tag: "Chat", icon: "message", href: "#whatsapp", accent: "indigo" },
-  { name: "AI Voice Calling", tag: "Calls", icon: "phone", href: "#voice", accent: "blue" },
-  { name: "AI Business Automation", tag: "Workflows", icon: "workflow", href: "#automation", accent: "cyan" },
-  { name: "AI Marketing", tag: "Growth", icon: "megaphone", href: "#marketing", accent: "violet" },
-  { name: "AI Image Generation", tag: "Visuals", icon: "image", href: "#images", accent: "indigo" },
-];
-
-/* ---------------------------------------------------------------------
-   1 — Website Development
-   --------------------------------------------------------------------- */
+/* Website development */
 export const WEBSITE_SECTION = {
   eyebrow: "Website Development",
-  title: "Premium websites that convert visitors into customers.",
-  body: "We build fast, modern websites for every type of business, designed to load instantly and turn traffic into revenue.",
-  primaryCta: { label: "Build My Website", href: "#contact" },
-  secondaryCta: { label: "View Portfolio", href: "#contact" },
+  title: "Give visitors a clear path to purchase.",
+  body: "From a local clinic to an online store, we design each page around what visitors need to do next, whether that’s booking a visit, requesting a quote or checking out.",
+  primaryCta: "Plan my website",
+  secondaryCta: { label: "Explore mobile apps", href: "#apps" },
 } as const;
 
 export const WEBSITE_TYPES: string[] = [
@@ -678,9 +664,8 @@ export const WEBSITE_TYPES: string[] = [
    Phase 6 addition. Premium service cards + 12 growth services grid.
    --------------------------------------------------------------------- */
 export const WEBSITE_GROWTH_SECTION = {
-  eyebrow: "Growth & Visibility",
-  title: "Built to rank in search, answers, and generative engines.",
-  body: "Modern visibility isn't a single channel. We pair classic SEO with Answer Engine Optimization (AEO) and Generative Engine Optimization (GEO) so your website wins on Google, surfaces in AI answers, and earns citations from generative search.",
+  title: "Search visibility and growth services",
+  body: "Help customers discover your business through search engines and AI assistants. We can also track which searches turn into enquiries or sales.",
 } as const;
 
 export interface GrowthPillar {
@@ -694,7 +679,7 @@ export const WEBSITE_GROWTH_PILLARS: GrowthPillar[] = [
   {
     title: "SEO",
     icon: "search",
-    body: "Search Engine Optimization that compounds, technical foundations, content depth, and authority that ranks and stays ranked.",
+    body: "Search engine optimization helps people find your pages when they search for a product or service.",
     points: [
       "Technical, on-page, and off-page SEO",
       "Local, ecommerce, and schema-led markup",
@@ -704,7 +689,7 @@ export const WEBSITE_GROWTH_PILLARS: GrowthPillar[] = [
   {
     title: "AEO",
     icon: "bot",
-    body: "Answer Engine Optimization. We structure your site so AI assistants, voice search, and featured snippets answer with your brand, not your competitors.",
+    body: "Answer engine optimization makes it easier for search engines to show clear answers from your site.",
     points: [
       "Question-shaped content that assistants quote",
       "FAQ, HowTo, and Speakable schema",
@@ -714,7 +699,7 @@ export const WEBSITE_GROWTH_PILLARS: GrowthPillar[] = [
   {
     title: "GEO",
     icon: "sparkles",
-    body: "Generative Engine Optimization for the new search. We make your brand the source generative engines cite when they compose answers.",
+    body: "Generative engine optimization helps AI assistants understand and cite your business information.",
     points: [
       "Authoritative, citation-ready content",
       "Entity and knowledge-graph alignment",
@@ -750,8 +735,8 @@ export const WHATSAPP_SECTION = {
   eyebrow: "AI WhatsApp Automation",
   title: "Turn WhatsApp into your smartest employee.",
   body: "An AI agent that replies in seconds, qualifies leads, books appointments, and hands off to your team, right inside the app your customers already use.",
-  primaryCta: { label: "Book Consultation", href: "#contact" },
-  secondaryCta: { label: "Explore Solution", href: "#products" },
+  primaryCta: "Discuss WhatsApp AI",
+  secondaryCta: { label: "Explore voice AI", href: "#voice" },
 } as const;
 
 export const WHATSAPP_CHAT: ChatMessage[] = [
@@ -764,13 +749,10 @@ export const WHATSAPP_CHAT: ChatMessage[] = [
 ];
 
 export const WHATSAPP_FLOW: string[] = [
-  "Customer inquiry",
-  "AI replies instantly",
-  "Collects information",
-  "Qualifies the lead",
-  "Books the appointment",
-  "Sends reminders",
-  "Transfers to human if needed",
+  "Answer a customer’s question",
+  "Collect details and check availability",
+  "Book the appointment and send a reminder",
+  "Bring in your team when needed",
 ];
 
 export const WHATSAPP_FEATURES: string[] = [
@@ -789,61 +771,78 @@ export const WHATSAPP_FEATURES: string[] = [
 /* ---------------------------------------------------------------------
    3 — AI Voice Calling
    --------------------------------------------------------------------- */
-export interface VoiceAgent {
-  name: string;
-  icon: string;
-  accent: AccentKey;
-}
-
-export interface TranscriptLine {
-  speaker: "AI" | "Caller";
-  text: string;
-}
-
 export const VOICE_SECTION = {
   eyebrow: "AI Voice Calling",
-  title: "Human-like AI agents powered by AI Receptionist Voice.",
-  body: "Natural-sounding voice agents that handle inbound and outbound calls, answering, booking, qualifying, and following up, 24/7.",
-  cta: { label: "Book Consultation", href: "#contact" },
+  title: "AI voice agents for sales and support.",
+  body: "Make outbound calls and answer incoming enquiries around the clock. Your agents can update your CRM and transfer calls to your team when needed.",
+  cta: "Discuss voice AI",
 } as const;
 
-export const VOICE_AGENTS: VoiceAgent[] = [
-  { name: "AI Receptionist", icon: "headphones", accent: "violet" },
-  { name: "Appointment Booking Agent", icon: "calendar", accent: "blue" },
-  { name: "Lead Qualification Agent", icon: "userCheck", accent: "indigo" },
-  { name: "Outbound Sales Agent", icon: "trending", accent: "cyan" },
-  { name: "Customer Support Agent", icon: "lifeBuoy", accent: "violet" },
-  { name: "Reminder Calling Agent", icon: "bell", accent: "blue" },
-  { name: "Follow-up Agent", icon: "repeat", accent: "indigo" },
-  { name: "Survey Agent", icon: "clipboard", accent: "cyan" },
-  { name: "Restaurant Booking Agent", icon: "utensils", accent: "violet" },
-  { name: "Clinic Receptionist", icon: "stethoscope", accent: "blue" },
-  { name: "Real Estate Calling Agent", icon: "building", accent: "indigo" },
-  { name: "Voice Broadcasting Agent", icon: "radio", accent: "cyan" },
-];
+export const VOICE_AGENTS = [
+  {
+    icon: "trending",
+    name: "Outbound sales calls",
+    body: "Call people who requested a quote, answer product questions and book a demo.",
+  },
+  {
+    icon: "userCheck",
+    name: "Lead qualification",
+    body: "Ask about budget and timing, then connect interested buyers with the right sales rep.",
+  },
+  {
+    icon: "lifeBuoy",
+    name: "Customer support",
+    body: "Check order status, guide callers through common issues and pass complex requests to your team.",
+  },
+  {
+    icon: "repeat",
+    name: "Follow-ups and surveys",
+    body: "Follow up on proposals, remind customers about renewals or collect feedback after a purchase.",
+  },
+  {
+    icon: "calendar",
+    name: "Reception and bookings",
+    body: "Answer front desk calls, schedule clinic visits, reserve tables or arrange property viewings.",
+  },
+] as const;
 
-export const VOICE_TRANSCRIPT: TranscriptLine[] = [
-  { speaker: "AI", text: "Thanks for calling Veniaro Clinic. How can I help?" },
-  { speaker: "Caller", text: "I'd like to book a check-up this week." },
-  { speaker: "AI", text: "I have Thursday at 2 PM or Friday at 10 AM." },
-  { speaker: "Caller", text: "Thursday at 2 is perfect." },
-  { speaker: "AI", text: "Booked ✅ I'll text a confirmation now." },
-];
+// Start times in seconds in the recorded Veniaro voice demo.
+export const VOICE_CHAPTERS = [
+  {
+    start: 0,
+    label: "Meet the voice",
+    text: "Hello, and welcome to Veniaro. You’re listening to one of our human-like AI voices, designed to deliver natural conversations that customers can trust. We offer more than one hundred realistic AI voices, helping businesses communicate seamlessly with customers around the world.",
+  },
+  {
+    start: 15.5,
+    label: "Inbound calls and support",
+    text: "Our AI voice agents can answer incoming calls 24 hours a day, qualify leads, book appointments, provide instant customer support,",
+  },
+  {
+    start: 22.5,
+    label: "Sales calls and follow-ups",
+    text: "make outbound sales and follow-up calls, send reminders, and intelligently transfer conversations to your team whenever needed.",
+  },
+  {
+    start: 29.2,
+    label: "WhatsApp automation",
+    text: "At Veniaro, we don’t just build AI voice agents. We create complete AI voice automation solutions, including WhatsApp automation solutions.",
+  },
+] as const;
 
 export const VOICE_FEATURES: string[] = [
-  "AI Receptionist Voice",
-  "200+ Premium AI Voices",
-  "Custom Voice Cloning",
-  "Supports All Languages",
-  "Natural Human Conversations",
-  "Low Latency",
-  "Real-Time Voice Generation",
-  "Interrupt Handling",
-  "Multi-language Switching",
-  "Emotion & Tone Control",
-  "CRM Integration",
-  "Call Analytics",
-  "24/7 Availability",
+  "100+ AI voices",
+  "Custom voice cloning",
+  "Tone and emotion control",
+  "Multilingual support",
+  "Mid-call language switching",
+  "Interruption handling",
+  "Low-latency responses",
+  "Real-time voice generation",
+  "Voice broadcasts",
+  "CRM integration",
+  "Call analytics",
+  "24/7 availability",
 ];
 
 /* ---------------------------------------------------------------------
@@ -863,7 +862,7 @@ export interface AutomationSolution {
 export const BIZ_SECTION = {
   eyebrow: "AI Business Automation",
   title: "Automate repetitive work across your business.",
-  body: "Connect your tools and let AI handle the busywork, triggered by real events, reasoned through your rules, and executed against the systems you already run.",
+  body: "When a new lead comes in, automatically update your CRM, alert the right person and schedule a follow-up.",
 } as const;
 
 export const BIZ_FLOW: FlowNode[] = [
@@ -896,8 +895,8 @@ export const BIZ_SOLUTIONS: AutomationSolution[] = [
 export const MARKETING_SECTION = {
   eyebrow: "AI Marketing",
   title: "AI-powered content and ads that grow your business.",
-  body: "AI Influencers, UGC ads, video, social content, and paid campaigns produced, scheduled, and optimised end to end, so you grow faster with a smaller team.",
-  cta: { label: "Book Consultation", href: "#contact" },
+  body: "We create short videos, write ad copy and run paid campaigns on Google and Meta. Watch a few sample ads below.",
+  cta: "Plan a campaign",
 } as const;
 
 export const MARKETING_SERVICES: string[] = [
@@ -910,59 +909,32 @@ export const MARKETING_SERVICES: string[] = [
   "Google Ads",
   "AI Ad Creatives",
   "AI Copywriting",
-  "AI Product Photography",
   "Campaign Optimization",
   "Landing Page Optimization",
   "Performance Analytics",
 ];
 
 /* ---------------------------------------------------------------------
-   6 — AI Image Generation
+   App Development
    --------------------------------------------------------------------- */
-export const IMAGE_SECTION = {
-  eyebrow: "AI Image Generation",
-  title: "Dress any customer in any product, instantly.",
-  body: "Snap a photo of your customer, upload your product, and AI dresses them in it and generates realistic studio-quality images. No prompt required and no changing room required.",
-  cta: { label: "Book Consultation", href: "#contact" },
+export const APP_SECTION = {
+  eyebrow: "App Development",
+  title: "Custom apps for iOS and Android.",
+  body: "Give customers a faster way to book, order or manage their account. We design the screens, connect your systems and help you launch on both stores.",
+  features: [
+    { icon: "layers", title: "Design and prototyping", body: "Try the key screens and refine the experience before development starts." },
+    { icon: "plug", title: "Development and integrations", body: "Connect sign-in, payments, push notifications and your existing business tools." },
+    { icon: "rocket", title: "Testing and launch", body: "Test on real devices, prepare App Store and Google Play submissions, and plan updates." },
+  ],
+  cta: "Plan my app",
 } as const;
-
-export const IMAGE_AUDIENCES: string[] = [
-  "Textile",
-  "Clothing Shops",
-  "Fashion Brands",
-  "Jewellery",
-  "Furniture",
-  "Ecommerce",
-];
-
-export const IMAGE_FLOW: string[] = [
-  "Customer walks in",
-  "Snap their photo",
-  "Upload product image",
-  "AI dresses the customer",
-  "Studio-quality image",
-  "Ready for Instagram",
-  "Ready for Ecommerce",
-  "Ready for Catalogue",
-];
-
-export const IMAGE_HIGHLIGHTS: string[] = [
-  "Virtual try-on",
-  "No changing room",
-  "Studio-quality output",
-  "Model generation",
-  "Background replacement",
-  "Colour variations",
-  "Batch generation",
-  "One-click export",
-];
 
 /* ---------------------------------------------------------------------
    Consultation CTA band
    --------------------------------------------------------------------- */
 export const CONSULTATION_CTA = {
-  title: "Let AI run the repetitive work.",
-  body: "Book a free consultation. We'll map one workflow to automate first, then show you what it saves.",
+  title: "What would you like to build?",
+  body: "Tell us about your project. In a free consultation, we’ll help you decide what to build first.",
   primary: { label: "Book a consultation", href: "#contact" },
-  secondary: { label: "See our products", href: "#products" },
+  secondary: { label: "Explore services", href: "#products" },
 } as const;

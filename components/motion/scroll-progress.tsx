@@ -5,7 +5,7 @@ import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 
 /**
  * Top scroll-progress bar — a brand-gradient line that fills with page
- * progress. Reads `scrollYProgress` (Lenis-safe) and smooths it with a
+ * progress. Reads `scrollYProgress` and smooths it with a
  * spring. Purely a scaleX transform → GPU-cheap.
  */
 export function ScrollProgress() {

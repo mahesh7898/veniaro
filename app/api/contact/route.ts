@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { Resend } from "resend";
-import { SITE } from "@/constants/site";
+import { SERVICES } from "@/constants/services";
 import { clientIp, createRateLimiter, envInt, isForeignOrigin } from "@/lib/rate-limit";
 import { contactSchema } from "@/lib/validation";
 
@@ -15,21 +15,10 @@ export const runtime = "nodejs";
   // extract the bit inside angle brackets, if present: "Name <addr@x>" → "x"
   const fromAddr = fromEmail?.match(/<([^>]+)>/)?.[1] ?? fromEmail;
   if (fromAddr && /@(?!resend\.dev$)/.test(fromAddr)) {
-    // Real domain: warn if it isn't the site's own. Reminder, not blocker.
-    //
-    // Derived from `SITE.url` rather than the hardcoded `veniaro.com` this used
-    // to test: the canonical domain is still undecided (the site publishes
-    // veniaro.com while the published mailbox is on veniaro.in), and a warning
-    // that asserts the wrong domain is worse than no warning — it fires on a
-    // correctly configured sender and stays silent on a wrong one.
-    const siteHost = new URL(SITE.url).hostname.replace(/^www\./, "");
-    const senderHost = fromAddr.split("@").pop()?.toLowerCase() ?? "";
-    const isOwnDomain =
-      senderHost === siteHost || senderHost.endsWith(`.${siteHost}`);
-    if (!isOwnDomain) {
+    const isVeniaro = /@veniaro\.(com|in)$/i.test(fromAddr);
+    if (!isVeniaro) {
       console.warn(
-        `[contact] CONTACT_FROM_EMAIL=${fromEmail} is not on ${siteHost}. ` +
-          `Resend will reject the send unless the domain is verified in the Resend dashboard.`,
+        "[contact] Verify the sender domain in Resend before accepting enquiries.",
       );
     }
   }
@@ -131,8 +120,7 @@ export async function POST(request: Request) {
     );
   }
 
-  // 1) Rate limit. The same cross-site guard the chat route uses — this is the
-  //    endpoint that spends money, so it should not be the laxer of the two.
+  // 1) Check the request origin and rate limit before processing an enquiry.
   if (isForeignOrigin(request)) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
@@ -173,20 +161,9 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true });
   }
 
-  // 4) Turnstile. Gated on the *server* secret, not on
-  //    NEXT_PUBLIC_TURNSTILE_SITE_KEY: that value is inlined into the client
-  //    bundle at build time, so the widget renders from the baked-in key even
-  //    in a deployment where the variable is absent from the running server
-  //    process — and this check would then skip verification entirely and
-  //    accept every submission. `verifyTurnstile` already fails closed when
-  //    the secret is set but the token is missing or rejected.
-  //
-  //    Read straight off `parsed.data` — `cf-turnstile-response` is declared in
-  //    `contactSchema`, so zod keeps it and types it `string | undefined`. The
-  //    `as Record<string, string>` cast this used to go through was both
-  //    unnecessary and a lie about optionality.
+  // 4) Verify when either key is present, including a partial configuration.
   const turnstileToken = parsed.data["cf-turnstile-response"];
-  if (process.env.TURNSTILE_SECRET_KEY) {
+  if (process.env.TURNSTILE_SECRET_KEY || process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY) {
     const ok = await verifyTurnstile(turnstileToken, ip);
     if (!ok) {
       return NextResponse.json(
@@ -196,10 +173,8 @@ export async function POST(request: Request) {
     }
   }
 
-  const { email, phone, interest, message } = parsed.data;
-  // Strip CR/LF before the value reaches a mail header. Zod bounds the length;
-  // it does not stop a newline, and `name` is interpolated into `subject`.
-  const name = parsed.data.name.replace(/[\r\n]+/g, " ").trim();
+  const { name, email, phone, message, service } = parsed.data;
+  const interest = SERVICES.find(({ id }) => id === service)?.name ?? "General enquiry";
   const resend = new Resend(apiKey);
 
   try {
@@ -207,14 +182,12 @@ export async function POST(request: Request) {
       from: fromEmail,
       to: toEmail,
       replyTo: email,
-      subject: interest
-        ? `New enquiry from ${name} — ${interest}`
-        : `New enquiry from ${name}`,
+      subject: `${interest} — ${name}`,
       text: [
         `Name:     ${name}`,
         `Email:    ${email}`,
         `Phone:    ${phone || "—"}`,
-        `Interest: ${interest ?? "—"}`,
+        `Service:  ${interest}`,
         "",
         message,
       ].join("\n"),

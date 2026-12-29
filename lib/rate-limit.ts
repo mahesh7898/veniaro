@@ -1,12 +1,5 @@
 /**
- * In-memory per-IP rate limiter, shared by the API routes.
- *
- * Extracted because `app/api/contact/route.ts` and `app/api/chat/route.ts` each
- * carried their own copy of this — identical `Bucket` type, identical client-IP
- * read, identical GC interval — which meant every fix had to be made twice.
- * Each caller still gets its own counter map and its own budget: a conversation
- * is many requests, a contact form is one, so sharing counters would let a chat
- * session lock a visitor out of the enquiry form.
+ * In-memory per-IP rate limiter for contact requests.
  *
  * State is module-scoped, so it survives across requests on a single Node
  * process and resets on restart. **A multi-instance deploy needs Redis**: each
@@ -88,7 +81,16 @@ export function isForeignOrigin(request: Request): boolean {
   const origin = request.headers.get("origin");
   if (!origin) return false;
   try {
-    const originHost = new URL(origin).host;
+    const { host: originHost, hostname } = new URL(origin);
+    // The local preview uses the public site URL for metadata. Only allow
+    // loopback origins when the request is also addressed to that exact host.
+    if (
+      ["localhost", "127.0.0.1", "[::1]"].includes(hostname) &&
+      originHost === request.headers.get("host") &&
+      request.headers.get("sec-fetch-site") === "same-origin"
+    ) {
+      return false;
+    }
     const canonical = process.env.NEXT_PUBLIC_SITE_URL;
     if (canonical) {
       try {

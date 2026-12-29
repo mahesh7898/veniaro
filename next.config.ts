@@ -37,10 +37,7 @@ const csp = [
   // The chat panel talks to our own /api/chat and nothing else. `ws:`/`wss:`
   // are the dev HMR socket.
   `connect-src 'self' ${TURNSTILE}${isDev ? " ws: wss:" : ""}`,
-  // Turnstile's challenge, plus the Cal.com booking iframe on the legacy dark
-  // page — which is still reachable at /legacy-home for the side-by-side
-  // comparison, so blocking it here would break a page that has to keep
-  // working until it is deleted. Both Cal entries go with app/(legacy)/.
+  // Turnstile challenge and the optional Cal.com scheduling embed.
   `frame-src ${TURNSTILE} https://cal.com https://app.cal.com`,
   "worker-src 'self' blob:",
   "object-src 'none'",
@@ -62,6 +59,16 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     optimizePackageImports: ["lucide-react"],
+  },
+  async redirects() {
+    // Preserve links to the former standalone pages on the single-page site.
+    return [
+      { source: "/websites", destination: "/#websites", permanent: false },
+      { source: "/applications", destination: "/#apps", permanent: false },
+      { source: "/ai-automation", destination: "/#automation", permanent: false },
+      { source: "/contact", destination: "/#contact", permanent: false },
+      { source: "/legacy-home", destination: "/", permanent: false },
+    ];
   },
   async headers() {
     return [

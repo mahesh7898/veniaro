@@ -10,7 +10,7 @@ import { resolveIcon } from "@/lib/icons";
 /** Why Veniaro — sticky headline beside a grid of differentiators. */
 export function WhyVeniaro() {
   return (
-    <section id="why" className="scroll-mt-28 py-[var(--vn-section-y)]">
+    <section id="why" className="scroll-mt-16 py-[var(--vn-section-y)]">
       <Container>
         <div className="grid gap-x-16 gap-y-12 lg:grid-cols-[0.85fr_1.15fr]">
           {/* Left: headline + CTA (slides in from the left) */}

@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 import { m, useInView } from "framer-motion";
-import { Mic, Pause, PhoneOff, Play, VolumeX } from "lucide-react";
-import { VOICE_TRANSCRIPT } from "@/constants/content";
+import { ChevronDown, Pause, Play, VolumeX } from "lucide-react";
+import { VOICE_CHAPTERS } from "@/constants/content";
 import { EASE_VN } from "@/lib/motion";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
 
@@ -21,30 +21,19 @@ function barHeights(i: number): [number, number] {
 
 function fmt(total: number): string {
   const m = Math.floor(total / 60);
-  const s = total % 60;
+  const s = Math.floor(total % 60);
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
 
-/**
- * AI call interface — a live-call card with an animated waveform, a running
- * timer, and a conversation timeline that fills in as the call "progresses".
- * The premium Play/Pause CTA in the controls row plays a real MP3 sample and
- * drives the bars from an AnalyserNode while audio is playing. The MP3 is
- * lazy-loaded on the first click and cached by the browser for instant
- * subsequent plays. Fully static under reduced motion.
- */
+const transcript = VOICE_CHAPTERS.map((chapter) => chapter.text).join(" ");
+
 export function VoiceCall() {
   const reduce = usePrefersReducedMotion();
   const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-15% 0px" });
+  const inView = useInView(ref, { margin: "-15% 0px" });
   const [seconds, setSeconds] = useState(0);
-  const [lines, setLines] = useState(0);
 
-  // Audio playback state. The audio element is mounted lazily on the first
-  // user click (no MP3 network request happens on page load — the
-  // `preload="none"` + on-demand src keeps it off the critical path).
   const [playState, setPlayState] = useState<PlayState>("idle");
-  const [audioMounted, setAudioMounted] = useState(false);
   const [levels, setLevels] = useState<number[]>(() =>
     BARS.map((i) => {
       const [low, high] = barHeights(i);
@@ -59,31 +48,10 @@ export function VoiceCall() {
   const rafRef = useRef<number | null>(null);
   const errorTimerRef = useRef<number | null>(null);
 
-  // Running call timer.
+  // Load Web Audio only when the demo plays in view. Keep the connection
+  // across pauses and stop sampling when the waveform is offscreen.
   useEffect(() => {
-    if (!inView || reduce) return;
-    const id = setInterval(() => setSeconds((s) => s + 1), 1000);
-    return () => clearInterval(id);
-  }, [inView, reduce]);
-
-  // Transcript reveal.
-  useEffect(() => {
-    if (!inView) return;
-    if (reduce) {
-      setLines(VOICE_TRANSCRIPT.length);
-      return;
-    }
-    if (lines >= VOICE_TRANSCRIPT.length) return;
-    const id = setTimeout(() => setLines((n) => n + 1), 1300);
-    return () => clearTimeout(id);
-  }, [inView, lines, reduce]);
-
-  // Real-time waveform while playing. Lazily create the AudioContext on the
-  // first play (avoids the autoplay-policy warning on mount), tear down the
-  // RAF + analyser on pause/end/error/unmount. The AudioContext is suspended
-  // (not closed) between plays so the second play is instant.
-  useEffect(() => {
-    if (playState !== "playing") return;
+    if (playState !== "playing" || reduce || !inView) return;
     const audio = audioRef.current;
     if (!audio) return;
 
@@ -140,7 +108,7 @@ export function VoiceCall() {
       if (rafRef.current !== null) cancelAnimationFrame(rafRef.current);
       rafRef.current = null;
     };
-  }, [playState]);
+  }, [playState, reduce, inView]);
 
   // Auto-revert error → idle after a short window.
   useEffect(() => {
@@ -175,30 +143,15 @@ export function VoiceCall() {
     };
   }, []);
 
-  async function handleToggle() {
-    if (playState === "playing") {
-      // Pause — keep the audio element mounted (and the MP3 cached) so the
-      // next play is instant.
-      audioRef.current?.pause();
-      setPlayState("idle");
-      return;
-    }
-    // Lazy-mount the audio element on the very first interaction so the MP3
-    // is never fetched as part of the page's initial network waterfall.
-    if (!audioMounted) setAudioMounted(true);
-
-    setPlayState("loading");
-    // Wait one tick for React to mount the <audio> and apply src.
-    await Promise.resolve();
-    const el = audioRef.current;
-    if (!el) {
-      setPlayState("error");
-      return;
-    }
-    el.currentTime = 0;
+  async function play(start?: number) {
+    const audio = audioRef.current;
+    if (!audio) return;
     try {
-      await el.play();
-      setPlayState("playing");
+      if (start !== undefined) audio.currentTime = start;
+      if (audio.paused) {
+        setPlayState("loading");
+        await audio.play();
+      }
     } catch {
       setPlayState("error");
     }
@@ -208,30 +161,29 @@ export function VoiceCall() {
   const isLoading = playState === "loading";
   // When audio is playing, bars come from the AnalyserNode. Otherwise
   // they animate deterministically (the original behaviour).
-  const showLiveWave = isPlaying;
+  const showLiveWave = isPlaying && !reduce && inView;
 
   return (
-    <div ref={ref} className="relative">
+    <div ref={ref} className="relative min-w-0">
       <div aria-hidden className="vn-glow absolute inset-6 opacity-70" />
-      <div className="vn-gradient-ring relative rounded-2xl border border-border bg-surface/90 p-6 shadow-[var(--vn-shadow-lift)] backdrop-blur-xl md:p-7">
-        {/* caller identity */}
+      <div className="vn-gradient-ring relative rounded-2xl border border-border bg-surface/90 p-4 shadow-[var(--vn-shadow-lift)] backdrop-blur-xl md:p-7">
         <div className="flex items-center gap-3.5">
           <span className="relative grid size-12 place-items-center rounded-full bg-[image:var(--vn-grad-brand)] font-display text-lg font-semibold text-white">
             AI
             <m.span
               aria-hidden
               className="absolute inset-0 rounded-full ring-1 ring-violet-bright/60"
-              animate={reduce ? undefined : { scale: [1, 1.35], opacity: [0.6, 0] }}
+              animate={!showLiveWave ? undefined : { scale: [1, 1.35], opacity: [0.6, 0] }}
               transition={{ duration: 1.8, repeat: Infinity, ease: "easeOut" }}
             />
           </span>
           <div className="flex-1">
             <p className="font-display text-[0.98rem] font-semibold text-heading">
-              AI Receptionist
+              Veniaro voice demo
             </p>
             <p className="mt-0.5 inline-flex items-center gap-1.5 font-mono text-[0.62rem] uppercase tracking-[0.14em] text-success">
               <span className="size-1.5 rounded-full bg-success shadow-[0_0_8px_2px_rgba(52,211,153,0.6)]" />
-              In call · {fmt(seconds)}
+              {isPlaying ? "Playing" : "English"} · {fmt(seconds)} / 0:36
             </p>
           </div>
         </div>
@@ -239,7 +191,7 @@ export function VoiceCall() {
         {/* waveform — taller, reactive, subtle glow when playing */}
         <div
           className={
-            "mt-6 flex h-28 items-center justify-center gap-[4px] rounded-xl border border-border bg-background/50 px-4 transition-shadow duration-500 ease-vn " +
+            "mt-6 flex h-28 items-center justify-center gap-[3px] rounded-xl border border-border bg-background/50 px-2 sm:gap-1 sm:px-4 transition-shadow duration-500 ease-vn " +
             (isPlaying
               ? "shadow-[inset_0_0_30px_-10px_rgba(139,92,246,0.45),0_0_50px_-12px_rgba(139,92,246,0.35)]"
               : "")
@@ -263,13 +215,13 @@ export function VoiceCall() {
                     : "none",
                 }}
                 animate={
-                  showLiveWave || reduce
+                  showLiveWave || reduce || !inView
                     ? undefined
                     : { height: [low, high, low] }
                 }
                 transition={{
                   duration: 0.8 + (i % 5) * 0.12,
-                  repeat: showLiveWave || reduce ? 0 : Infinity,
+                  repeat: showLiveWave || reduce || !inView ? 0 : Infinity,
                   ease: "easeInOut",
                   delay: (i % 7) * 0.08,
                 }}
@@ -278,73 +230,58 @@ export function VoiceCall() {
           })}
         </div>
 
-        {/* transcript timeline */}
-        <div className="mt-5 flex flex-col gap-2.5">
-          {VOICE_TRANSCRIPT.slice(0, lines).map((line, idx) => {
-            const ai = line.speaker === "AI";
-            return (
-              <m.div
-                key={idx}
-                initial={reduce ? false : { opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35, ease: EASE_VN }}
-                className="flex items-start gap-2.5"
-              >
-                <span
-                  className={
-                    "mt-0.5 font-mono text-[0.56rem] uppercase tracking-[0.12em] " +
-                    (ai ? "text-violet-bright" : "text-muted")
-                  }
-                >
-                  {ai ? "AI" : "Caller"}
-                </span>
-                <span className="text-[0.82rem] leading-relaxed text-foreground">
-                  {line.text}
-                </span>
-              </m.div>
-            );
-          })}
-        </div>
-
-        {/* controls — premium Play/Pause CTA + mute + end-call. */}
-        <div className="mt-6 flex items-center justify-center gap-4 border-t border-border pt-5">
-          <span
-            aria-hidden
-            className="grid size-10 place-items-center rounded-full border border-border bg-surface-2 text-foreground"
-          >
-            <Mic className="size-4" strokeWidth={1.8} />
-          </span>
-
+        <div className="my-5 flex justify-center">
           <PlayPauseCta
             playState={playState}
             isLoading={isLoading}
             isPlaying={isPlaying}
-            onToggle={handleToggle}
+            onToggle={() => isPlaying ? audioRef.current?.pause() : void play()}
             reduce={reduce}
           />
-
-          <span
-            aria-hidden
-            className="grid size-10 place-items-center rounded-full bg-danger text-white shadow-[0_10px_30px_-12px_rgba(248,113,113,0.7)]"
-          >
-            <PhoneOff className="size-4" strokeWidth={2} />
-          </span>
         </div>
 
-        {/* Audio element — only mounted on first user interaction. The src
-            is set declaratively (no preload) so the browser does not fetch
-            the MP3 until the user clicks Play. Once mounted, it stays — the
-            browser's HTTP cache reuses the file on every subsequent play. */}
-        {audioMounted && (
-          <audio
-            ref={audioRef}
-            src={AUDIO_SRC}
-            preload="none"
-            aria-hidden
-            onEnded={() => setPlayState("idle")}
-            onError={() => setPlayState("error")}
-          />
-        )}
+        <ol aria-label="Voice demo chapters" className="divide-y divide-border border-y border-border">
+          {VOICE_CHAPTERS.map(({ start, label }, i) => {
+            const current = (isPlaying || seconds > 0) && seconds >= start &&
+              seconds < (VOICE_CHAPTERS[i + 1]?.start ?? Infinity);
+            return (
+              <li key={start}>
+                <button
+                  type="button"
+                  disabled={isLoading}
+                  aria-current={current ? "true" : undefined}
+                  aria-label={`Play ${label} at ${fmt(start)}`}
+                  onClick={() => void play(start)}
+                  className="flex min-h-11 w-full items-center gap-2 py-2 text-left text-sm text-foreground hover:text-heading aria-current:text-cyan sm:gap-3"
+                >
+                  <Play aria-hidden className="size-3 shrink-0" fill="currentColor" />
+                  {label}
+                  <span className="ml-auto font-mono text-xs">{fmt(start)}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ol>
+
+        <details className="group mt-3">
+          <summary className="flex min-h-10 cursor-pointer list-none items-center gap-2 text-sm font-medium text-violet-300 hover:text-heading [&::-webkit-details-marker]:hidden">
+            Read transcript
+            <ChevronDown aria-hidden className="size-4 group-open:rotate-180" />
+          </summary>
+          <p className="mt-2 text-sm leading-relaxed text-foreground">{transcript}</p>
+        </details>
+
+        <audio
+          ref={audioRef}
+          src={AUDIO_SRC}
+          preload="none"
+          aria-hidden
+          onTimeUpdate={(event) => setSeconds(event.currentTarget.currentTime)}
+          onPlaying={() => setPlayState("playing")}
+          onPause={() => setPlayState("idle")}
+          onEnded={() => setSeconds(0)}
+          onError={() => setPlayState("error")}
+        />
       </div>
     </div>
   );
@@ -438,7 +375,7 @@ function PlayPauseCta({
       </span>
 
       <span className="relative z-10">
-        {isPlaying ? "Pause" : isLoading ? "Loading" : "Play"} demo
+        {isPlaying ? "Pause" : isLoading ? "Loading" : playState === "error" ? "Retry" : "Play"} demo
       </span>
     </m.button>
   );

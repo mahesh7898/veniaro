@@ -1,12 +1,13 @@
 {
   "name": "Veniaro",
   "short_name": "Veniaro",
-  "description": "Veniaro builds websites, applications and AI systems for modern businesses. Strategy, design, engineering and automation — under one roof.",
+  "description": "Veniaro builds websites, iOS and Android apps, WhatsApp and voice AI agents, business automation and marketing campaigns.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#f5f3ee",
-  "theme_color": "#f5f3ee",
+  "orientation": "portrait",
+  "background_color": "#0b0b0f",
+  "theme_color": "#0b0b0f",
   "lang": "en-IN",
   "categories": ["business", "productivity", "technology"],
   "icons": [

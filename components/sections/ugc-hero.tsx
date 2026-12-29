@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { m } from "framer-motion";
+import { m, useInView } from "framer-motion";
 import { Pause, Play, Volume2, VolumeX, Sparkles } from "lucide-react";
 import { EASE_VN } from "@/lib/motion";
 import { usePrefersReducedMotion } from "@/hooks/use-media-query";
@@ -27,13 +27,7 @@ interface UgcHeroProps {
   featured?: boolean;
 }
 
-/**
- * Hero-grade UGC video tile. Larger than the compact UGC card — occupies
- * nearly all of its container, with a layered gradient ring, soft glow on
- * hover, and a single primary Play/Pause control. The video is only
- * mounted after first user click so we don't ship a heavy MP4 unless
- * the visitor actually wants to watch.
- */
+/** Delay video downloads until play and preserve the position on pause. */
 export function UgcHero({
   src,
   title,
@@ -46,35 +40,25 @@ export function UgcHero({
 }: UgcHeroProps) {
   const reduce = usePrefersReducedMotion();
   const [state, setState] = useState<PlayState>("idle");
-  const [mounted, setMounted] = useState(false);
   const [muted, setMuted] = useState(true);
 
   const videoRef = useRef<HTMLVideoElement>(null);
+  const nearViewport = useInView(videoRef, { once: true, margin: "300px 0px" });
 
   async function handlePlay() {
     if (state === "playing") {
       videoRef.current?.pause();
       return;
     }
-    if (!mounted) setMounted(true);
-    setState("loading");
-    await Promise.resolve();
     const el = videoRef.current;
-    if (!el) {
-      setState("error");
-      return;
-    }
-    el.currentTime = 0;
+    if (!el) return;
+    setState("loading");
     try {
       await el.play();
       setState("playing");
     } catch {
       setState("error");
     }
-  }
-
-  function handlePause() {
-    videoRef.current?.pause();
   }
 
   function toggleMute(e: React.MouseEvent) {
@@ -138,37 +122,35 @@ export function UgcHero({
         disabled={isLoading}
         aria-label={isPlaying ? `Pause ${title}` : `Play ${title}`}
         data-cursor="hover"
-        className="absolute inset-0 z-[1] grid cursor-pointer place-items-center overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-bright/70 disabled:cursor-wait"
+        className="group/player absolute inset-0 z-[1] grid cursor-pointer place-items-center overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-bright/70 disabled:cursor-wait"
       >
-        {mounted && (
-          <video
-            ref={videoRef}
-            src={src}
-            poster={poster}
-            muted={muted}
-            playsInline
-            preload="none"
-            aria-hidden
-            className={
-              "absolute inset-0 size-full object-cover transition-opacity duration-500 ease-vn " +
-              (isPlaying || isLoading ? "opacity-100" : "opacity-95")
-            }
-            onPlay={() => setState("playing")}
-            onPause={() => setState("idle")}
-            onEnded={() => setState("idle")}
-            onError={() => setState("error")}
-            onWaiting={() => setState("loading")}
-            onPlaying={() => setState("playing")}
-          />
-        )}
+        <video
+          ref={videoRef}
+          src={src}
+          poster={nearViewport ? poster : undefined}
+          muted={muted}
+          playsInline
+          preload="none"
+          aria-hidden
+          className={
+            "absolute inset-0 size-full object-cover transition-opacity duration-500 ease-vn " +
+            (isPlaying || isLoading ? "opacity-100" : "opacity-95")
+          }
+          onPlay={() => setState("playing")}
+          onPause={() => setState("idle")}
+          onEnded={() => setState("idle")}
+          onError={() => setState("error")}
+          onWaiting={() => setState("loading")}
+          onPlaying={() => setState("playing")}
+        />
 
         {/* Cover / play affordance — sits over the video until playing. */}
         <span
           aria-hidden
           className={
-            "absolute inset-0 grid place-items-center bg-gradient-to-br from-violet-600/40 via-black/40 to-blue-700/45 transition-opacity duration-500 ease-vn " +
+            "absolute inset-0 grid place-items-center bg-gradient-to-br from-black/10 via-black/15 to-black/35 transition-opacity duration-500 ease-vn " +
             (isPlaying && !isLoading
-              ? "opacity-0 group-hover/ugc:opacity-100"
+              ? "opacity-0 group-focus-visible/player:opacity-100 group-hover/player:opacity-60"
               : "opacity-100")
           }
         >
@@ -183,18 +165,6 @@ export function UgcHero({
             <m.span
               aria-hidden
               initial={false}
-              animate={
-                reduce
-                  ? undefined
-                  : isPlaying
-                    ? { scale: 1 }
-                    : { scale: [1, 1.05, 1] }
-              }
-              transition={{
-                duration: 2.4,
-                repeat: isPlaying ? 0 : Infinity,
-                ease: "easeInOut",
-              }}
               className="grid size-16 place-items-center rounded-full border border-white/30 bg-black/35 text-white shadow-[0_8px_30px_rgba(0,0,0,0.45)] backdrop-blur-md transition-transform duration-300 ease-vn group-hover/ugc:scale-110"
             >
               {isPlaying ? (
@@ -253,17 +223,10 @@ export function UgcHero({
         )}
       </div>
 
-      {/* sr-only pause shortcut when playing */}
-      {isPlaying && (
-        <button
-          type="button"
-          onClick={handlePause}
-          aria-label={`Pause ${title}`}
-          data-cursor="hover"
-          className="sr-only"
-        >
-          Pause
-        </button>
+      {state === "error" && (
+        <span role="alert" className="pointer-events-none absolute inset-x-3 top-1/3 z-[2] text-center text-sm text-white">
+          Unable to load video. Tap play to retry.
+        </span>
       )}
     </m.div>
   );
